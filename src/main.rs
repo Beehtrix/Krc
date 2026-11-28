@@ -17,6 +17,7 @@ use std::{env, process};
 use converter::converter::Converter;
 use parser::cfg::parser::Parser;
 use parser::cfg::rules::RULES;
+use parser::cfg::rulesorganiser::rulesorganiser::RuleOrganiser;
 use parser::postparser::postparser::convert_to_ast_tree;
 
 const OUTPUT: &str = "output.elf";
@@ -39,7 +40,7 @@ fn run() -> Result<(), Box<dyn Error>> {
         }
         Command::Compile(args) => args,
     };
-    let main_parser = Parser::new(RULES);
+    let main_parser = Parser::new(RuleOrganiser::new(RULES))?;
     let mut objects = Vec::new();
     for path in &args.paths {
         objects.push(compile(&args, path, &main_parser)?);
@@ -66,7 +67,7 @@ fn compile(args: &Args, path: &str, main_parser: &Parser) -> Result<String, Box<
         let (line, col) = warning.span.line_col(&source);
         eprintln!("{}:{line}:{col}: warning: {warning}", path);
     }
-    let tree = main_parser.parse(&pre_parsed.tokens).map_err(|token| {
+    let tree = main_parser.run(&pre_parsed.tokens).map_err(|token| {
         let (line, col) = token.span.line_col(&source);
         format!(
             "{}:{line}:{col}: syntax error: unexpected {:?}",
@@ -74,7 +75,7 @@ fn compile(args: &Args, path: &str, main_parser: &Parser) -> Result<String, Box<
         )
     })?;
     if args.tree {
-        println!("{}", tree.show(RULES));
+        print!("{}", tree.display(&main_parser.rules));
     }
     let ast = convert_to_ast_tree(&tree).map_err(|err| {
         let (line, col) = err.span.line_col(&source);

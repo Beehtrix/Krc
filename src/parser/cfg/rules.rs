@@ -136,6 +136,7 @@ pub const RULES: &[ParserProduction] = &[
     rule!(Statements => NTerm(Statements), NTerm(Statement)),
     rule!(Statements =>),
     rule!(Statement => NTerm(VariableDeclaration)),
+    rule!(Statement => NTerm(PlaceAssignment)),
     rule!(Statement => NTerm(Chain), NTerm(OptionalDot)),
     rule!(Statement => NTerm(IfStatement)),
     rule!(Statement => NTerm(WhileLoop)),
@@ -159,6 +160,21 @@ pub const RULES: &[ParserProduction] = &[
         NTerm(DeclarationValue),
         term!(Particle::ItIs),
         NTerm(OptionalDot),
+    ),
+    // the lookahead `은/는` tells a `Place` from a `Primary`: no operand carries that particle
+    rule!(PlaceAssignment =>
+        NTerm(Place),
+        term!(Particle::Topic),
+        NTerm(DeclarationValue),
+        term!(Particle::ItIs),
+        NTerm(OptionalDot),
+    ),
+    rule!(Place => term!(Punctuation::LBrack), NTerm(Expression), term!(Punctuation::RBrack)),
+    rule!(Place =>
+        NTerm(Primary),
+        term!(Punctuation::LBrack),
+        NTerm(Expression),
+        term!(Punctuation::RBrack),
     ),
     rule!(DeclarationValue => NTerm(Operand)),
     rule!(DeclarationValue => NTerm(TypeSpec)),
@@ -322,6 +338,7 @@ pub const RULES: &[ParserProduction] = &[
     rule!(MultiplicativeExpression => NTerm(UnaryExpression)),
     rule!(UnaryExpression => term!(Operator::Minus), NTerm(UnaryExpression)),
     rule!(UnaryExpression => term!(Operator::Tilde), NTerm(UnaryExpression)),
+    rule!(UnaryExpression => term!(Operator::Amp), NTerm(UnaryExpression)),
     rule!(UnaryExpression => NTerm(Primary)),
     rule!(Primary => term!(Int)),
     rule!(Primary => term!(Float)),
@@ -331,4 +348,25 @@ pub const RULES: &[ParserProduction] = &[
     rule!(Primary => term!(Keyword::Void), term!(Type::Address)),
     rule!(Primary => NTerm(TypeSpec), term!(Particle::Of), term!(Keyword::Size)),
     rule!(Primary => term!(Punctuation::LParen), NTerm(Expression), term!(Punctuation::RParen)),
+    rule!(Primary => term!(Punctuation::LBrack), NTerm(Expression), term!(Punctuation::RBrack)),
+    rule!(Primary =>
+        NTerm(Primary),
+        term!(Punctuation::LBrack),
+        NTerm(Expression),
+        term!(Punctuation::RBrack),
+    ),
+];
+
+/// The textbook LL(1) expression grammar, for the parser tests. Start symbol: `E`, the left side
+/// of the first rule.
+/// E → T E′, E′ → + T E′ | ε, T → F T′, T′ → * F T′ | ε, F → id | ( E )
+pub const TEST_RULES: &[ParserProduction] = &[
+    rule!(E => NTerm(T), NTerm(EPrime)),
+    rule!(EPrime => term!(Operator::Plus), NTerm(T), NTerm(EPrime)),
+    rule!(EPrime =>),
+    rule!(T => NTerm(F), NTerm(TPrime)),
+    rule!(TPrime => term!(Operator::Star), NTerm(F), NTerm(TPrime)),
+    rule!(TPrime =>),
+    rule!(F => term!(Name)),
+    rule!(F => term!(Punctuation::LParen), NTerm(E), term!(Punctuation::RParen)),
 ];
