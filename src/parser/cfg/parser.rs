@@ -55,15 +55,16 @@ impl Parser {
         Ok(Parser { rules, table })
     }
 
-    pub fn run(&self, tokens: &[ParserToken]) -> Result<TreeNode, String> {
+    /// The tree of `tokens`, which end with `Eof` as `pre_parse` gives them; else the first token
+    /// the grammar does not expect there
+    pub fn run<'a>(&self, tokens: &'a [ParserToken]) -> Result<TreeNode, &'a ParserToken> {
         let mut stack: Vec<TreeNode> = vec![];
         let mut pos: usize = 0;
         let mut stack_state: Vec<usize> = vec![0];
 
         loop {
-            let Some(token) = tokens.get(pos) else {
-                return Err("erreur".to_string());
-            };
+            // Eof is never shifted: `pos` stays on it
+            let token = &tokens[pos];
             let tok = ParserNode::Term(token.kind.clone());
             match self.table.map.get(&(*stack_state.last().unwrap(), tok)) {
                 // the Eof of the start rule is never shifted: it is not in the tree
@@ -75,7 +76,7 @@ impl Parser {
                 }
                 Some(Action::Reduce(rulendx)) => {
                     let Some(r) = self.rules.get(*rulendx) else {
-                        return Err("erreur".to_string());
+                        unreachable!("the table only reduces by rules of the grammar");
                     };
                     let children = stack.split_off(stack.len() - r.right.len());
                     stack_state.truncate(stack_state.len() - r.right.len());
@@ -98,7 +99,7 @@ impl Parser {
                     pos += 1;
                 }
                 Some(Action::Goto(_)) => unreachable!(),
-                None => return Err("erreur".to_string()),
+                None => return Err(token),
             }
         }
     }

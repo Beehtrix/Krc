@@ -21,7 +21,7 @@ fn states_are_equal_when_their_kernels_are() {
 }
 
 /// Parses `tokens` (then Eof); the span of a token is its index
-fn parse(tokens: &[ParserTokenKind]) -> Result<TreeNode, String> {
+fn parse(tokens: &[ParserTokenKind]) -> Result<TreeNode, ParserTokenKind> {
     let tokens: Vec<ParserToken> = tokens
         .iter()
         .cloned()
@@ -29,7 +29,20 @@ fn parse(tokens: &[ParserTokenKind]) -> Result<TreeNode, String> {
         .enumerate()
         .map(|(i, kind)| ParserToken::new(kind, Span::new(i, i + 1)))
         .collect();
-    Parser::new(RuleOrganiser::new(TEST_RULES)).unwrap().run(&tokens)
+    Parser::new(RuleOrganiser::new(TEST_RULES))
+        .unwrap()
+        .run(&tokens)
+        .map_err(|token| token.kind.clone())
+}
+
+#[test]
+fn a_syntax_error_is_the_first_unexpected_token() {
+    let x = ParserTokenKind::Name("x".to_string());
+    let y = ParserTokenKind::Name("y".to_string());
+    let plus = ParserTokenKind::Operator(Operator::Plus);
+
+    assert_eq!(parse(&[x.clone(), y.clone(), x.clone()]), Err(y));
+    assert_eq!(parse(&[x, plus]), Err(ParserTokenKind::Eof));
 }
 
 fn accepts(tokens: &[ParserTokenKind]) -> bool {
@@ -71,7 +84,15 @@ fn the_parser_accepts_the_expressions_and_nothing_else() {
     assert!(accepts(&[name()]));
     assert!(accepts(&[name(), plus(), name(), star(), name()]));
     assert!(accepts(&[
-        open(), open(), name(), plus(), name(), close(), close(), star(), name()
+        open(),
+        open(),
+        name(),
+        plus(),
+        name(),
+        close(),
+        close(),
+        star(),
+        name()
     ]));
     assert!(!accepts(&[]));
     assert!(!accepts(&[name(), plus()]));
@@ -83,7 +104,10 @@ fn the_parser_accepts_the_expressions_and_nothing_else() {
 #[test]
 fn the_grammar_has_no_conflict() {
     let table = ParsingTable::new(&RuleOrganiser::new(RULES), 0).unwrap();
-    let accepts = table.map.values().filter(|action| matches!(action, Action::Accept));
+    let accepts = table
+        .map
+        .values()
+        .filter(|action| matches!(action, Action::Accept));
     // before Eof, and the state after it, never reached
     assert_eq!(accepts.count(), 2);
 }

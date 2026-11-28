@@ -67,7 +67,13 @@ fn compile(args: &Args, path: &str, main_parser: &Parser) -> Result<String, Box<
         let (line, col) = warning.span.line_col(&source);
         eprintln!("{}:{line}:{col}: warning: {warning}", path);
     }
-    let tree = main_parser.run(&pre_parsed.tokens)?;
+    let tree = main_parser.run(&pre_parsed.tokens).map_err(|token| {
+        let (line, col) = token.span.line_col(&source);
+        format!(
+            "{}:{line}:{col}: syntax error: unexpected {:?}",
+            path, token.kind
+        )
+    })?;
     if args.tree {
         print!("{}", tree.display(&main_parser.rules));
     }
