@@ -32,7 +32,6 @@ impl Automata {
         let mut first_state =
             AutomataState::from_items(vec![Item::new(start_prod, ParserTokenKind::Eof)]);
         first_state.derives(rules);
-        println!("{}", first_state.display(rules));
 
         let mut me = Self {
             states: vec![first_state],
