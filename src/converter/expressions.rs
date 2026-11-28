@@ -5,7 +5,6 @@ use super::convert_error::{ConvertError, ConvertErrorKind};
 use super::converter::Converter;
 use super::ir::structs::{Operand, Program};
 use super::scope::Scope;
-use super::types::{can_cast, fits, range_error, type_name};
 
 /// What a call runs: a function of the program, or `바꾸다` to the type of its `로` argument
 pub(super) enum Callee<'a> {
@@ -34,9 +33,9 @@ impl<'a> Converter<'a> {
     ) -> Result<Option<Type>, ConvertError> {
         let left_ty = self.get_type(left, scope)?;
         let right_ty = self.get_type(right, scope)?;
-        Ok(if fits(right, &right_ty, &left_ty) {
+        Ok(if right_ty.fits(right, &left_ty) {
             Some(left_ty)
-        } else if fits(left, &left_ty, &right_ty) {
+        } else if left_ty.fits(left, &right_ty) {
             Some(right_ty)
         } else {
             None
@@ -76,9 +75,9 @@ impl<'a> Converter<'a> {
                 let left_ty = self.get_type(left, scope)?;
                 let right_ty = self.get_type(right, scope)?;
                 // A literal takes the type of the other side: `작은 + 1` is a 짧은 정수
-                let ty = if fits(right, &right_ty, &left_ty) {
+                let ty = if right_ty.fits(right, &left_ty) {
                     Some(&left_ty)
-                } else if fits(left, &left_ty, &right_ty) {
+                } else if left_ty.fits(left, &right_ty) {
                     Some(&right_ty)
                 } else {
                     None
@@ -86,8 +85,9 @@ impl<'a> Converter<'a> {
                 let accepted = ty.and_then(|ty| op.result_type(ty));
                 let Some(ty) = accepted else {
                     // `작은 + 5000000000`: a literal too big for the other side
-                    if let Some(err) = range_error(right, &right_ty, &left_ty)
-                        .or_else(|| range_error(left, &left_ty, &right_ty))
+                    if let Some(err) = right_ty
+                        .range_error(right, &left_ty)
+                        .or_else(|| left_ty.range_error(left, &right_ty))
                     {
                         return Err(err);
                     }
@@ -127,7 +127,13 @@ impl<'a> Converter<'a> {
         if let Some(func) = self.find_exact_function(verb, &types, &values) {
             return Ok(Callee::Function(func));
         }
-        let types_names = || types.iter().map(type_name).collect::<Vec<_>>().join(", ");
+        let types_names = || {
+            types
+                .iter()
+                .map(Type::source_name)
+                .collect::<Vec<_>>()
+                .join(", ")
+        };
         match self.find_functions_by_literals(verb, &types, &values)[..] {
             [func] => Ok(Callee::Function(func)),
             [] => {
@@ -244,11 +250,11 @@ fn cast_type(
         .zip(types)
         .find_map(|(value, ty)| value.map(|_| ty));
     if let Some(from) = from
-        && !can_cast(from, to)
+        && !from.can_cast(to)
     {
         let kind = ConvertErrorKind::InvalidCast {
-            from: type_name(from),
-            to: type_name(to),
+            from: from.source_name(),
+            to: to.source_name(),
         };
         return Err(ConvertError::new(kind, span));
     }
@@ -267,7 +273,7 @@ fn takes_args(func: &Function, types: &[Type], values: &[Option<&Expr>]) -> bool
         .iter()
         .zip(values.iter().zip(types))
         .all(|(param, (value, ty))| match value {
-            Some(value) => fits(value, ty, &param.ty),
+            Some(value) => ty.fits(value, &param.ty),
             None => *ty == param.ty,
         })
 }
@@ -281,7 +287,7 @@ fn is_mangled(func: &Function) -> bool {
 fn operands_error(op: String, types: &[&Type], span: Span) -> ConvertError {
     let types = types
         .iter()
-        .map(|ty| type_name(ty))
+        .map(|ty| ty.source_name())
         .collect::<Vec<_>>()
         .join(", ");
     let kind = ConvertErrorKind::WrongOperands { op, types };

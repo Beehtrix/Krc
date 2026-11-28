@@ -11,7 +11,6 @@ use super::convert_error::{ConvertError, ConvertErrorKind};
 use super::converter::Converter;
 use super::expressions::operand;
 use super::scope::{BlockKind, Scope, Variable};
-use super::types::{fits, range_error, type_name};
 
 impl<'a> Converter<'a> {
     /// TODO !!!
@@ -292,8 +291,8 @@ impl<'a> Converter<'a> {
         };
         for bound in [&for_loop.from, &for_loop.until] {
             let bound_ty = self.get_type(bound, parent)?;
-            if !fits(bound, &bound_ty, &ty) {
-                if let Some(err) = range_error(bound, &bound_ty, &ty) {
+            if !bound_ty.fits(bound, &ty) {
+                if let Some(err) = bound_ty.range_error(bound, &ty) {
                     return Err(err);
                 }
                 return Err(ConvertError::new(ConvertErrorKind::NotInteger, bound.span));
@@ -473,14 +472,14 @@ impl<'a> Converter<'a> {
         let src = self.convert_expr(value, scope, ir_func, &mut instrs)?;
         let assign_value_ty = self.get_type(value, scope)?;
 
-        if !fits(value, &assign_value_ty, &var.ty) {
-            if let Some(err) = range_error(value, &assign_value_ty, &var.ty) {
+        if !assign_value_ty.fits(value, &var.ty) {
+            if let Some(err) = assign_value_ty.range_error(value, &var.ty) {
                 return Err(err);
             }
             let kind = ConvertErrorKind::WrongAssignType {
                 name: target.to_string(),
-                expected: type_name(&var.ty),
-                found: type_name(&assign_value_ty),
+                expected: var.ty.source_name(),
+                found: assign_value_ty.source_name(),
             };
             return Err(ConvertError::new(kind, span));
         }
@@ -511,13 +510,13 @@ impl<'a> Converter<'a> {
             let kind = ConvertErrorKind::ReturnWithoutType(fnc.name.clone());
             return Err(ConvertError::new(kind, span));
         };
-        if !fits(value, &ret_ty, decl_ret_ty) {
-            if let Some(err) = range_error(value, &ret_ty, decl_ret_ty) {
+        if !ret_ty.fits(value, decl_ret_ty) {
+            if let Some(err) = ret_ty.range_error(value, decl_ret_ty) {
                 return Err(err);
             }
             let kind = ConvertErrorKind::WrongReturnType {
-                expected: type_name(decl_ret_ty),
-                found: type_name(&ret_ty),
+                expected: decl_ret_ty.source_name(),
+                found: ret_ty.source_name(),
             };
             return Err(ConvertError::new(kind, span));
         }
