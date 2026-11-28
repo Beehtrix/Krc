@@ -1,9 +1,9 @@
 use std::collections::HashSet;
 
-use crate::parser::cfg::rulesorganiser::firsts::FirstPairBuilder;
-use crate::parser::cfg::rules::TEST_RULES;
-use crate::parser::cfg::structs::NTerm;
 use crate::lexer::lexer_token::{Operator, Punctuation};
+use crate::parser::cfg::rules::TEST_RULES;
+use crate::parser::cfg::rulesorganiser::firsts::FirstPairBuilder;
+use crate::parser::cfg::structs::NTerm;
 use crate::parser::parser_token::ParserTokenKind;
 
 #[test]
@@ -25,7 +25,10 @@ fn firsts_of_test_rules() {
         firsts.set[&NTerm::TPrime].0,
         HashSet::from([ParserTokenKind::Operator(Operator::Star)])
     );
-    assert_eq!(firsts.nullable, HashSet::from([NTerm::EPrime, NTerm::TPrime]));
+    assert_eq!(
+        firsts.nullable,
+        HashSet::from([NTerm::EPrime, NTerm::TPrime])
+    );
 }
 
 /// A → B C is nullable only when B and C both are, a rule with a terminal never is
@@ -41,7 +44,10 @@ fn nullable_needs_every_symbol_nullable() {
         // EPrime → T TPrime : both nullable
         ParserProduction {
             left: NTerm::EPrime,
-            right: &[ParserNode::NTerm(NTerm::T), ParserNode::NTerm(NTerm::TPrime)],
+            right: &[
+                ParserNode::NTerm(NTerm::T),
+                ParserNode::NTerm(NTerm::TPrime),
+            ],
         },
         ParserProduction {
             left: NTerm::T,
@@ -72,7 +78,10 @@ fn first_reads_past_a_nullable_symbol() {
     static RULES: &[ParserProduction] = &[
         ParserProduction {
             left: NTerm::E,
-            right: &[ParserNode::NTerm(NTerm::T), ParserNode::Term(ParserTokenKind::Eof)],
+            right: &[
+                ParserNode::NTerm(NTerm::T),
+                ParserNode::Term(ParserTokenKind::Eof),
+            ],
         },
         ParserProduction {
             left: NTerm::T,

@@ -116,7 +116,13 @@ impl fmt::Display for TreeNodeDisplay<'_> {
 
 impl TreeNodeDisplay<'_> {
     /// `head` goes before this node's label, `prefix` before the lines of its children
-    fn lines(&self, f: &mut fmt::Formatter, node: &TreeNode, head: &str, prefix: &str) -> fmt::Result {
+    fn lines(
+        &self,
+        f: &mut fmt::Formatter,
+        node: &TreeNode,
+        head: &str,
+        prefix: &str,
+    ) -> fmt::Result {
         match node {
             TreeNode::Leaf(token) => writeln!(f, "{head}{:?}", token.kind),
             TreeNode::Node { rule, children } => {

@@ -1,9 +1,9 @@
 use std::collections::{HashMap, HashSet};
 
+use crate::lexer::lexer_token::{Operator, Punctuation};
 use crate::parser::cfg::rulesorganiser::firsts::{FirstDerivation, FirstDerivationSet};
 use crate::parser::cfg::rulesorganiser::follows::{FollowDerivation, FollowDerivationSet};
 use crate::parser::cfg::structs::NTerm;
-use crate::lexer::lexer_token::{Operator, Punctuation};
 use crate::parser::parser_token::{Ending, ParserTokenKind};
 
 #[test]
@@ -89,7 +89,9 @@ fn an_automata_state_shows_its_items_then_its_sorted_transitions() {
         },
     ]);
     state.nexts.insert(ParserNode::NTerm(NTerm::T), 3);
-    state.nexts.insert(ParserNode::Term(ParserTokenKind::Name(String::new())), 1);
+    state
+        .nexts
+        .insert(ParserNode::Term(ParserTokenKind::Name(String::new())), 1);
     assert_eq!(
         state.display(&rules).to_string(),
         "[E → • T EPrime, Eof]\n\
