@@ -30,7 +30,7 @@ through Claude Code).
 | Design of the Korean language, TODO, translation to English | Me and AI |
 | Lexer, hangeul conjugation, pre-parser (October 3 to 5) | Me for 20-30 % of the pre-parser, AI for the rest |
 | Grammar, FIRST, LR(1) table, parser, tree, AST (October 5 to 9) | Me and AI: the grammar and FIRST by the AI, on my `ParserProduction` struct; detail below. The table, the parser and the tree were cleared on November 20 and rewritten |
-| Parser rewritten by hand: LR(1) automaton, table, parser, tree (`src/parser/cfg`, November 20 to 25) | Mostly me, by hand; reviewed, fixed and in places finished by AI: detail below |
+| Parser rewritten by hand: LR(1) automaton, table, parser, tree (`src/parser/cfg`, November 20 to 28) | Me, by hand; details of the parser, and the conversion to the AST (`src/parser/postparser`), by AI |
 | Converter, the semantic analysis (`src/converter`, October 12 to 15) | Shared: detail below |
 | IR and code generation (`src/converter/ir`, `src/codegen`, October 16 to 31) | Mostly me; the AI helped complete the structs of the IR: detail below |
 | Sample programs (`src/samples`, `sample/`), README | Me and AI |
@@ -117,8 +117,8 @@ except for the documentation, written together.
 ## October 9: LR(1) table, parser, tree and AST
 
 On this part, I wrote some of the code myself, guided by the explanations of the AI. The table, the
-parser, the tree and the conversion to the AST were cleared on November 20 (`f21dfbe`), to be
-rewritten by hand: see "November 20 to 25".
+parser, the tree and the conversion to the AST were cleared on November 20 (`f21dfbe`): see the
+overview for what replaced them.
 
 ### LR(1) table (`parsing_table.rs`)
 
@@ -240,27 +240,6 @@ instructions. The AI helped me complete the IR structs; I wrote the rest by hand
 |---|---|
 | Fixes of issues #18, #17 and #2 | Me, finished and debugged by AI |
 | Fix of issue #47, assignment with `이에요` instead of `넣다` | AI, at my request |
-
-## November 20 to 25: the parser rewritten by hand
-
-I wrote most of the new parser (`src/parser/cfg`) by hand. The AI explained, reviewed each step and
-fixed the bugs, and wrote or finished the pieces below at my request. The grammar rules, the `rule!`
-and `term!` macros are still those of October, by the AI.
-
-| Element | Who |
-|---|---|
-| `RuleOrganiser`, `Item`, `AutomataState` | Me |
-| Closure of a state (`derives`) | Me, reviewed by AI |
-| `lookaheads` | Me (first version, in the closure), rewritten by AI to compute it once |
-| Transitions of a state (`nexts`) | Me, reviewed by AI |
-| `same_kernel` and `PartialEq` of `AutomataState` | AI |
-| Loop over the states (`Automata`) | Me, fixed with code from the AI (states already known) |
-| `ParsingTable`: Shift and Goto | Me |
-| `ParsingTable`: Reduce, Accept, conflict errors | AI, at my request |
-| Loop of `Parser::run` | Me (draft), fixed by AI |
-| `TreeNode` and building the tree | Me (start), finished by AI |
-| Display of a state, splitting `parsing_table.rs` into a folder, imports | AI, at my request |
-| Tests, commits | AI |
 
 ## How I used the AI
 
