@@ -285,6 +285,7 @@ pub fn generate_unary(dest: &VarId, op: &UnaryOp, src: &IrOp, ctx: &Context) -> 
         UnaryOp::Neg => vec![unary(ElfUnOp::Neg, reg(RAX), var_size(dest))],
         UnaryOp::BitNot => vec![unary(ElfUnOp::Not, reg(RAX), var_size(dest))],
         UnaryOp::Not => vec![bin(BinOp::Xor, reg(RAX), imm(1), var_size(dest))],
+        UnaryOp::AddrOf => unreachable!("the converter turns & into Instr::AddrOf"),
     };
     let mut instrs = vec![load_operand(RAX, src, ctx, var_size(dest))];
     instrs.extend(operation);

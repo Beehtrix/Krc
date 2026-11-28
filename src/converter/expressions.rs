@@ -1,13 +1,11 @@
 use crate::lexer::span::Span;
-use crate::parser::postparser::structs::{
-    Argument, BinaryOp, Expr, ExprKind, Function, Type, UnaryOp,
-};
+use crate::parser::postparser::structs::{Argument, Expr, ExprKind, Function, Type};
 
 use super::convert_error::{ConvertError, ConvertErrorKind};
 use super::converter::Converter;
 use super::ir::structs::{Operand, Program};
 use super::scope::Scope;
-use super::types::{can_cast, fits, is_number, range_error, type_name};
+use super::types::{can_cast, fits, range_error, type_name};
 
 /// What a call runs: a function of the program, or `바꾸다` to the type of its `로` argument
 pub(super) enum Callee<'a> {
@@ -71,15 +69,8 @@ impl<'a> Converter<'a> {
             }),
             ExprKind::Unary { op, operand } => {
                 let ty = self.get_type(operand, scope)?;
-                let accepted = match op {
-                    UnaryOp::Neg => is_number(&ty),
-                    UnaryOp::BitNot => matches!(ty, Type::Int { .. }),
-                    UnaryOp::Not => ty == Type::Bool,
-                };
-                if !accepted {
-                    return Err(operands_error(unary_name(op), &[&ty], expr.span));
-                }
-                Ok(ty)
+                op.result_type(&ty)
+                    .ok_or_else(|| operands_error(op.source_name(), &[&ty], expr.span))
             }
             ExprKind::Binary { op, left, right } => {
                 let left_ty = self.get_type(left, scope)?;
@@ -92,24 +83,7 @@ impl<'a> Converter<'a> {
                 } else {
                     None
                 };
-                let accepted = ty.filter(|ty| match op {
-                    BinaryOp::Or | BinaryOp::And => **ty == Type::Bool,
-                    BinaryOp::Eq | BinaryOp::NotEq => true,
-                    BinaryOp::Lt
-                    | BinaryOp::Le
-                    | BinaryOp::Gt
-                    | BinaryOp::Ge
-                    | BinaryOp::Add
-                    | BinaryOp::Sub
-                    | BinaryOp::Mul
-                    | BinaryOp::Div => is_number(ty),
-                    BinaryOp::BitOr
-                    | BinaryOp::BitXor
-                    | BinaryOp::BitAnd
-                    | BinaryOp::Shl
-                    | BinaryOp::Shr
-                    | BinaryOp::Rem => matches!(ty, Type::Int { .. }),
-                });
+                let accepted = ty.and_then(|ty| op.result_type(ty));
                 let Some(ty) = accepted else {
                     // `작은 + 5000000000`: a literal too big for the other side
                     if let Some(err) = range_error(right, &right_ty, &left_ty)
@@ -118,19 +92,9 @@ impl<'a> Converter<'a> {
                         return Err(err);
                     }
                     let types = [&left_ty, &right_ty];
-                    return Err(operands_error(binary_name(op), &types, expr.span));
+                    return Err(operands_error(op.source_name(), &types, expr.span));
                 };
-                match op {
-                    BinaryOp::Or
-                    | BinaryOp::And
-                    | BinaryOp::Eq
-                    | BinaryOp::NotEq
-                    | BinaryOp::Lt
-                    | BinaryOp::Le
-                    | BinaryOp::Gt
-                    | BinaryOp::Ge => Ok(Type::Bool),
-                    _ => Ok(ty.clone()),
-                }
+                Ok(ty)
             }
             ExprKind::Call { verb, args } => self
                 .resolve_call(verb, args, scope, expr.span)?
@@ -139,6 +103,12 @@ impl<'a> Converter<'a> {
                     let kind = ConvertErrorKind::NoValue(verb.clone());
                     ConvertError::new(kind, expr.span)
                 }),
+            // `[위치]`: the value at an address, of the type it points to; `빈 주소` and an
+            // address to nothing point to no type
+            ExprKind::DeRed(address) => match self.get_type(address, scope)? {
+                Type::Address(inty) if *inty != Type::Null => Ok(*inty),
+                ty => Err(operands_error("[]".to_string(), &[&ty], expr.span)),
+            },
         }
     }
 
@@ -316,23 +286,6 @@ fn operands_error(op: String, types: &[&Type], span: Span) -> ConvertError {
         .join(", ");
     let kind = ConvertErrorKind::WrongOperands { op, types };
     ConvertError::new(kind, span)
-}
-
-/// `op` as the source writes it: `아닌` for the negation of a condition
-fn unary_name(op: &UnaryOp) -> String {
-    match op {
-        UnaryOp::Not => "아닌".to_string(),
-        _ => op.to_string(),
-    }
-}
-
-/// `op` as the source writes it: `또는` and `그리고` for the conditions
-fn binary_name(op: &BinaryOp) -> String {
-    match op {
-        BinaryOp::Or => "또는".to_string(),
-        BinaryOp::And => "그리고".to_string(),
-        _ => op.to_string(),
-    }
 }
 
 /// The operand of `expr` when it needs no instruction: a literal or a variable; `None` otherwise

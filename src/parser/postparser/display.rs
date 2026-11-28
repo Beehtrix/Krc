@@ -1,8 +1,8 @@
 use std::fmt;
 
 use super::structs::{
-    Argument, BinaryOp, Declare, Expr, ExprKind, For, Function, If, Init, Param, Program,
-    Statement, StatementKind, Type, UnaryOp, While,
+    Argument, Declare, Expr, ExprKind, For, Function, If, Init, Param, Program, Statement,
+    StatementKind, Type, While,
 };
 
 /// The AST as pseudo-code: one function after the other, blocks indented by 4 spaces
@@ -143,6 +143,7 @@ fn line(f: &mut fmt::Formatter, statement: &Statement, depth: usize) -> fmt::Res
         }
         StatementKind::Break => writeln!(f, "break"),
         StatementKind::Continue => writeln!(f, "continue"),
+        StatementKind::Store { place, value } => writeln!(f, "{place} = {value}"),
     }
 }
 
@@ -172,6 +173,8 @@ impl fmt::Display for Expr {
                 let args: Vec<String> = args.iter().map(Argument::to_string).collect();
                 write!(f, "{verb}({})", args.join(", "))
             }
+            // the Krc notation: `[위치]`, the value at the address
+            ExprKind::DeRed(address) => write!(f, "[{address}]"),
         }
     }
 }
@@ -184,42 +187,5 @@ impl fmt::Display for Argument {
             Argument::Previous(value) => write!(f, "{value}"),
             Argument::ToType(ty) => write!(f, "{ty}"),
         }
-    }
-}
-
-impl fmt::Display for UnaryOp {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        let symbol = match self {
-            UnaryOp::Neg => "-",
-            UnaryOp::BitNot => "~",
-            UnaryOp::Not => "!",
-        };
-        write!(f, "{symbol}")
-    }
-}
-
-impl fmt::Display for BinaryOp {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        let symbol = match self {
-            BinaryOp::Or => "||",
-            BinaryOp::And => "&&",
-            BinaryOp::BitOr => "|",
-            BinaryOp::BitXor => "^",
-            BinaryOp::BitAnd => "&",
-            BinaryOp::Eq => "==",
-            BinaryOp::NotEq => "!=",
-            BinaryOp::Lt => "<",
-            BinaryOp::Le => "<=",
-            BinaryOp::Gt => ">",
-            BinaryOp::Ge => ">=",
-            BinaryOp::Shl => "<<",
-            BinaryOp::Shr => ">>",
-            BinaryOp::Add => "+",
-            BinaryOp::Sub => "-",
-            BinaryOp::Mul => "*",
-            BinaryOp::Div => "/",
-            BinaryOp::Rem => "%",
-        };
-        write!(f, "{symbol}")
     }
 }

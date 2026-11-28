@@ -123,6 +123,12 @@ pub enum StatementKind {
     Break,
     /// 넘어가요
     Continue,
+
+    ///
+    Store {
+        place: Expr,
+        value: Expr,
+    },
 }
 
 /// `수는 정수예요.`: a variable without a value yet
@@ -195,6 +201,8 @@ pub enum ExprKind {
         verb: String,
         args: Vec<Argument>,
     },
+
+    DeRed(Box<Expr>),
 }
 
 /// An argument of a call, with its particle: the particle says its role (`결과에`: into 결과)
@@ -216,6 +224,9 @@ pub enum UnaryOp {
     BitNot,
     /// No token: `아니면`, `아닌 동안`
     Not,
+
+    /// addresses &
+    AddrOf,
 }
 
 #[derive(Debug, Clone, Copy)]

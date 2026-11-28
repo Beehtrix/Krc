@@ -143,6 +143,20 @@ pub enum Instr {
     Return(Operand),
     /// The source statement of the instructions after it, for the display; no code
     Comment(String),
+
+    /// Addresses and lists
+    Load {
+        dest: VarId,
+        addr: Operand,
+    },
+    Store {
+        addr: Operand,
+        dest: VarId,
+    },
+    AddrOf {
+        addr: Operand,
+        dest: VarId,
+    },
 }
 
 #[derive(Default)]

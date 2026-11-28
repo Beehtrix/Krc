@@ -1,4 +1,4 @@
-use crate::parser::postparser::structs::{BinaryOp, Expr, ExprKind, Type, UnaryOp};
+use crate::parser::postparser::structs::{Expr, ExprKind, Type};
 
 use super::convert_error::{ConvertError, ConvertErrorKind};
 
@@ -43,29 +43,10 @@ pub(super) fn range_error(expr: &Expr, ty: &Type, expected: &Type) -> Option<Con
 fn int_value(expr: &Expr) -> Option<i128> {
     match &expr.kind {
         ExprKind::Int(value, _, _) => Some(*value as i128),
-        ExprKind::Unary { op, operand } => {
-            let value = int_value(operand)?;
-            match op {
-                UnaryOp::Neg => value.checked_neg(),
-                UnaryOp::BitNot => Some(!value),
-                UnaryOp::Not => None,
-            }
-        }
+        ExprKind::Unary { op, operand } => op.int_value(int_value(operand)?),
         ExprKind::Binary { op, left, right } => {
             let (left, right) = (int_value(left)?, int_value(right)?);
-            match op {
-                BinaryOp::Add => left.checked_add(right),
-                BinaryOp::Sub => left.checked_sub(right),
-                BinaryOp::Mul => left.checked_mul(right),
-                BinaryOp::Div => left.checked_div(right),
-                BinaryOp::Rem => left.checked_rem(right),
-                BinaryOp::BitAnd => Some(left & right),
-                BinaryOp::BitOr => Some(left | right),
-                BinaryOp::BitXor => Some(left ^ right),
-                BinaryOp::Shl => u32::try_from(right).ok().and_then(|r| left.checked_shl(r)),
-                BinaryOp::Shr => u32::try_from(right).ok().and_then(|r| left.checked_shr(r)),
-                _ => None,
-            }
+            op.int_value(left, right)
         }
         _ => None,
     }
@@ -75,19 +56,10 @@ fn int_value(expr: &Expr) -> Option<i128> {
 fn float_value(expr: &Expr) -> Option<f64> {
     match &expr.kind {
         ExprKind::Float(value, _) => Some(*value),
-        ExprKind::Unary {
-            op: UnaryOp::Neg,
-            operand,
-        } => Some(-float_value(operand)?),
+        ExprKind::Unary { op, operand } => op.float_value(float_value(operand)?),
         ExprKind::Binary { op, left, right } => {
             let (left, right) = (float_value(left)?, float_value(right)?);
-            match op {
-                BinaryOp::Add => Some(left + right),
-                BinaryOp::Sub => Some(left - right),
-                BinaryOp::Mul => Some(left * right),
-                BinaryOp::Div => Some(left / right),
-                _ => None,
-            }
+            op.float_value(left, right)
         }
         _ => None,
     }
@@ -125,10 +97,6 @@ pub(super) fn can_cast(from: &Type, to: &Type) -> bool {
         || (scalar(from) && scalar(to))
         || (address(from) && (matches!(to, Type::Address(_)) || long(to)))
         || (long(from) && matches!(to, Type::Address(_)))
-}
-
-pub(super) fn is_number(ty: &Type) -> bool {
-    matches!(ty, Type::Int { .. } | Type::Float { .. })
 }
 
 /// `ty` as the source writes it, for the messages

@@ -110,6 +110,9 @@ impl fmt::Display for Instr {
             Instr::JumpIfNot { cond, target } => write!(f, "jump_if_not {cond}, {target}"),
             Instr::Return(value) => write!(f, "return {value}"),
             Instr::Comment(text) => write!(f, "// {text}"),
+            Instr::Load { dest, addr } => write!(f, "{dest} = [{addr}]"),
+            Instr::Store { addr, dest } => write!(f, "[{addr}] = {dest}"),
+            Instr::AddrOf { addr, dest } => write!(f, "{dest} = &{addr}"),
         }
     }
 }
