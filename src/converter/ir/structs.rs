@@ -151,7 +151,7 @@ pub enum Instr {
     },
     Store {
         addr: Operand,
-        dest: VarId,
+        value: Operand,
     },
     AddrOf {
         addr: Operand,

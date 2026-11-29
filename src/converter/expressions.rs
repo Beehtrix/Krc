@@ -284,7 +284,7 @@ fn is_mangled(func: &Function) -> bool {
 }
 
 /// `op` cannot take operands of `types`
-fn operands_error(op: String, types: &[&Type], span: Span) -> ConvertError {
+pub(super) fn operands_error(op: String, types: &[&Type], span: Span) -> ConvertError {
     let types = types
         .iter()
         .map(|ty| ty.source_name())

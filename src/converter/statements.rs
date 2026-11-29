@@ -9,7 +9,7 @@ use crate::parser::postparser::structs::{
 
 use super::convert_error::{ConvertError, ConvertErrorKind};
 use super::converter::Converter;
-use super::expressions::operand;
+use super::expressions::{operand, operands_error};
 use super::scope::{BlockKind, Scope, Variable};
 
 impl<'a> Converter<'a> {
@@ -27,6 +27,25 @@ impl<'a> Converter<'a> {
             Type::Bool => self.convert_expr(condition, scope, ir_func, instrs),
             _ => Err(ConvertError::new(ConvertErrorKind::NotBool, condition.span)),
         }
+    }
+
+    /// `[address]` into a new variable of type `ty`, the type `address` points to (checked by
+    /// `get_type`)
+    fn convert_dered(
+        &mut self,
+        address: &Expr,
+        ty: Type,
+        scope: &Scope,
+        ir_func: &mut IrFunc,
+        instrs: &mut Vec<IrInstr>,
+    ) -> Result<IrOperand, ConvertError> {
+        let addr = self.convert_expr(address, scope, ir_func, instrs)?;
+        let dest = ir_func.new_var(ty);
+        instrs.push(IrInstr::Load {
+            dest: dest.clone(),
+            addr,
+        });
+        Ok(IrOperand::Var(dest))
     }
 
     /// The operand of `expr`; the instructions that compute it are pushed into `instrs`
@@ -51,6 +70,7 @@ impl<'a> Converter<'a> {
             }
             ExprKind::Str(str) => Ok(IrOperand::DataAddress(self.ir.string_id(str))),
             ExprKind::SizeOf(ty) => Ok(IrOperand::Int(ty.size() as i64, false, false)),
+            ExprKind::DeRed(dered) => self.convert_dered(dered, ty, scope, ir_func, instrs),
             _ => unimplemented!(),
         }
     }
@@ -627,13 +647,39 @@ impl<'a> Converter<'a> {
         Err(ConvertError::new(ConvertErrorKind::ContinueOutOfLoop, span))
     }
 
+    /// `[위치]는 20이에요.`: writes `value` at `place`, an address to a type that `value` fits
     fn convert_store(
-        &self,
-        scope: &mut Scope,
-        expr: &Expr,
+        &mut self,
+        scope: &Scope,
+        place: &Expr,
         value: &Expr,
+        span: Span,
+        ir_func: &mut IrFunc,
     ) -> Result<Vec<IrInstr>, ConvertError> {
-        Ok(vec![])
+        // the same check as the type of `[위치]` in get_type
+        let pointed = match self.get_type(place, scope)? {
+            Type::Address(inty) if *inty != Type::Null => *inty,
+            ty => return Err(operands_error("[]".to_string(), &[&ty], place.span)),
+        };
+        let value_ty = self.get_type(value, scope)?;
+        if !value_ty.fits(value, &pointed) {
+            if let Some(err) = value_ty.range_error(value, &pointed) {
+                return Err(err);
+            }
+            let kind = ConvertErrorKind::WrongAssignType {
+                name: format!("[{place}]"),
+                expected: pointed.source_name(),
+                found: value_ty.source_name(),
+            };
+            return Err(ConvertError::new(kind, span));
+        }
+
+        let mut instrs: Vec<IrInstr> = vec![];
+        let addr = self.convert_expr(place, scope, ir_func, &mut instrs)?;
+        let value = self.convert_expr(value, scope, ir_func, &mut instrs)?;
+        let value = self.fit_operand(value, &pointed, ir_func, &mut instrs);
+        instrs.push(IrInstr::Store { addr, value });
+        Ok(instrs)
     }
 
     /// Checks `block` in its own scope, which starts with the variables of `scope` (the
@@ -651,7 +697,7 @@ impl<'a> Converter<'a> {
             instructions.push(IrInstr::Comment(source_line(statement)));
             let mut new_inst = match &statement.kind {
                 StatementKind::Store { place, value } => {
-                    self.convert_store(&mut new_scope, place, value)?
+                    self.convert_store(&new_scope, place, value, statement.span, ir_func)?
                 }
                 StatementKind::Declare(declare) => {
                     self.convert_declare(&mut new_scope, declare, statement.span, ir_func)?
