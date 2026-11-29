@@ -2,8 +2,9 @@ use crate::{
     codegen::{
         arithmetic::{generate_binary, generate_unary},
         instructions::{
-            PARAM_FREGS, PARAM_REGS, convert_operand, func_epilogue, generate_call, generate_cast,
-            generate_copy, generate_jmp_if_not, generate_return, generate_zero,
+            PARAM_FREGS, PARAM_REGS, convert_operand, func_epilogue, generate_addr_of,
+            generate_call, generate_cast, generate_copy, generate_jmp_if_not, generate_return,
+            generate_zero,
         },
         utils::var_size,
     },
@@ -48,6 +49,7 @@ fn generate_instruction(instr: &Instr, ctx: &Context) -> Vec<Instruction> {
         Instr::Label(lab) => vec![Instruction::Label(ctx.labels[lab.0])],
         Instr::Jump(lab) => vec![jmp(ctx.labels[lab.0])],
         Instr::JumpIfNot { cond, target } => generate_jmp_if_not(cond, target, ctx),
+        Instr::AddrOf { addr, dest } => generate_addr_of(dest, addr, ctx),
 
         _ => {
             println!("{:?}", instr);

@@ -202,10 +202,16 @@ impl<'a> Converter<'a> {
     ) -> Result<IrOperand, ConvertError> {
         let src = self.convert_expr(operand, scope, ir_func, instrs)?;
         let dest = ir_func.new_var(ty);
-        instrs.push(IrInstr::Unary {
-            dest: dest.clone(),
-            op,
-            src,
+        instrs.push(match op {
+            UnaryOp::AddrOf => IrInstr::AddrOf {
+                addr: src,
+                dest: dest.clone(),
+            },
+            _ => IrInstr::Unary {
+                dest: dest.clone(),
+                op,
+                src,
+            },
         });
         Ok(IrOperand::Var(dest))
     }

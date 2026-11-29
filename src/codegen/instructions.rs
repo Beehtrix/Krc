@@ -226,6 +226,26 @@ pub fn generate_copy(dest: &VarId, src: &IrOp, ctx: &Context) -> Vec<Instruction
     ]
 }
 
+/// `dest = &var`: `lea rax, [var] ; mov [dest], rax`
+pub fn generate_addr_of(dest: &VarId, addr: &IrOp, ctx: &Context) -> Vec<Instruction> {
+    let IrOp::Var(_) = addr else {
+        unreachable!("& takes the address of a variable, not of {addr:?}")
+    };
+    vec![
+        Instruction::Lea {
+            dst: RAX,
+            src: convert_operand(addr, ctx),
+            size: None,
+        },
+        bin(
+            BinOp::Mov,
+            convert_operand(&IrOp::Var(dest.clone()), ctx),
+            reg(RAX),
+            QWORD,
+        ),
+    ]
+}
+
 /// Every byte of `dest` to 0: `lea rdi, [dest] ; mov rcx, size ; mov rax, 0 ; rep stosb`
 pub fn generate_zero(dest: &VarId, ctx: &Context) -> Vec<Instruction> {
     let size = IrOp::Int(dest.ty.size() as i64, false, false);
