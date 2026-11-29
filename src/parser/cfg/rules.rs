@@ -89,6 +89,7 @@ pub const RULES: &[ParserProduction] = &[
         NTerm(Parameters),
         term!(Punctuation::RParen),
     ),
+    // 10 au dessus
     rule!(ExternFunction =>
         term!(Keyword::Extern),
         NTerm(FunctionHead),
@@ -109,6 +110,7 @@ pub const RULES: &[ParserProduction] = &[
         term!(Punctuation::Ellipsis),
     ),
     rule!(ParameterList => NTerm(Parameter)),
+    // 10 au dessus
     rule!(ParameterList => NTerm(ParameterList), term!(Punctuation::Comma), NTerm(Parameter)),
     rule!(Parameter => NTerm(TypeSpec), term!(Name)),
     // Not empty, and the first parameter has its type: a function without parameters has its own
@@ -122,6 +124,7 @@ pub const RULES: &[ParserProduction] = &[
     rule!(SentenceGroup => term!(Counter), NTerm(Parameter)),
     // Types
     rule!(TypeSpec => NTerm(BaseType)),
+    // 10 au dessus
     rule!(TypeSpec => term!(Keyword::Short), NTerm(BaseType)),
     rule!(TypeSpec => term!(Keyword::Unsigned), NTerm(BaseType)),
     rule!(TypeSpec => NTerm(TypeSpec), term!(Type::Address)),
@@ -133,6 +136,7 @@ pub const RULES: &[ParserProduction] = &[
     rule!(BaseType => term!(Type::Byte)),
     // Statements
     rule!(Block => term!(Punctuation::LBrace), NTerm(Statements), term!(Punctuation::RBrace)),
+    // 10 au dessus
     rule!(Statements => NTerm(Statements), NTerm(Statement)),
     rule!(Statements =>),
     rule!(Statement => NTerm(VariableDeclaration)),

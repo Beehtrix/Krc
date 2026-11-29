@@ -44,7 +44,8 @@ pub(super) fn statement(node: &TreeNode) -> Result<Statement, PostParseError> {
             NTerm::IfStatement => if_statement(inner)?,
             NTerm::WhileLoop => while_loop(inner)?,
             NTerm::ForLoop => for_loop(inner)?,
-            _ => unreachable!(),
+            NTerm::PlaceAssignment => place_assignment(inner)?,
+            _ => unreachable!("{node:?}"),
         },
         _ => unreachable!(),
     };
@@ -77,17 +78,7 @@ fn variable_declaration(node: &TreeNode) -> Result<StatementKind, PostParseError
                 ty: type_spec(inner)?,
             }));
         }
-        [operand] => expression(operand)?,
-        [steps, last, _] => {
-            let previous = chain_steps(step_list(steps)?)?;
-            let (args, last_verb, last_span) = step(last)?;
-            call(last_verb.unwrap(), previous, args, last_span)?
-        }
-        [last, _] => {
-            let (args, last_verb, last_span) = step(last)?;
-            call(last_verb.unwrap(), None, args, last_span)?
-        }
-        _ => unreachable!(),
+        _ => declaration_value(declared)?,
     };
     Ok(StatementKind::Init(Init {
         name,
@@ -138,6 +129,49 @@ fn while_loop(node: &TreeNode) -> Result<StatementKind, PostParseError> {
         condition,
         body: block(body)?,
     }))
+}
+
+/// DeclarationValue → Operand | Steps ValueStep 값 | ValueStep 값: the value of a declaration or of
+/// a `PlaceAssignment`. A `TypeSpec` declares without a value: its callers handle it first
+fn declaration_value(declared: &TreeNode) -> Result<Expr, PostParseError> {
+    match branch(declared).1 {
+        [operand] => expression(operand),
+        [steps, last, _] => {
+            let previous = chain_steps(step_list(steps)?)?;
+            let (args, last_verb, last_span) = step(last)?;
+            call(last_verb.unwrap(), previous, args, last_span)
+        }
+        [last, _] => {
+            let (args, last_verb, last_span) = step(last)?;
+            call(last_verb.unwrap(), None, args, last_span)
+        }
+        _ => unreachable!(),
+    }
+}
+
+/// PlaceAssignment → Place 는 DeclarationValue 이에요 OptionalDot: `[위치]는 20이에요`
+fn place_assignment(node: &TreeNode) -> Result<StatementKind, PostParseError> {
+    let [place, _, declared, _, _] = branch(node).1 else {
+        unreachable!()
+    };
+    // `[위치]는 정수예요`: a type is no value to write at an address
+    if let [inner] = branch(declared).1
+        && branch(inner).0 == NTerm::TypeSpec
+    {
+        return Err(PostParseError::new(
+            PostParseErrorKind::PlaceWithoutValue,
+            span(declared),
+        ));
+    }
+    let expr = declaration_value(declared)?;
+
+    let target_loca = match branch(place).1 {
+        [_, expr, _] => expression(expr)?,
+        _ => unreachable!(),
+    };
+
+    println!("place assignment: target_loca = {target_loca}, expr = {expr}");
+    todo!();
 }
 
 /// ForLoop → Arguments 세면서 Block: `수를 1부터 끝까지`, or `정수 수를 …` to declare 수

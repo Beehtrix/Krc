@@ -48,10 +48,11 @@ fn generate_instruction(instr: &Instr, ctx: &Context) -> Vec<Instruction> {
         Instr::Label(lab) => vec![Instruction::Label(ctx.labels[lab.0])],
         Instr::Jump(lab) => vec![jmp(ctx.labels[lab.0])],
         Instr::JumpIfNot { cond, target } => generate_jmp_if_not(cond, target, ctx),
-        // _ => {
-        //     println!("{:?}", instr);
-        //     unimplemented!()
-        // }
+
+        _ => {
+            println!("{:?}", instr);
+            unimplemented!()
+        }
     }
 }
 

@@ -627,6 +627,15 @@ impl<'a> Converter<'a> {
         Err(ConvertError::new(ConvertErrorKind::ContinueOutOfLoop, span))
     }
 
+    fn convert_store(
+        &self,
+        scope: &mut Scope,
+        expr: &Expr,
+        value: &Expr,
+    ) -> Result<Vec<IrInstr>, ConvertError> {
+        Ok(vec![])
+    }
+
     /// Checks `block` in its own scope, which starts with the variables of `scope` (the
     /// parameters, the variable of a `세면서`); its variables get their id from `ir_func`
     pub(super) fn convert_block(
@@ -641,6 +650,9 @@ impl<'a> Converter<'a> {
         for statement in block {
             instructions.push(IrInstr::Comment(source_line(statement)));
             let mut new_inst = match &statement.kind {
+                StatementKind::Store { place, value } => {
+                    self.convert_store(&mut new_scope, place, value)?
+                }
                 StatementKind::Declare(declare) => {
                     self.convert_declare(&mut new_scope, declare, statement.span, ir_func)?
                 }
@@ -696,5 +708,6 @@ fn source_line(statement: &Statement) -> String {
         }) => format!("for {variable} in {from}..{until}"),
         StatementKind::Break => "break".to_string(),
         StatementKind::Continue => "continue".to_string(),
+        StatementKind::Store { place, value } => format!("store {value} in {place}"),
     }
 }
