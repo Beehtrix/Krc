@@ -1,3 +1,5 @@
+use crate::lexer::lexer_token::Punctuation;
+
 use super::super::cfg::parser::TreeNode;
 use super::super::cfg::structs::NTerm;
 use super::super::parser_token::ParserTokenKind;
@@ -50,6 +52,11 @@ fn primary(children: &[TreeNode]) -> Result<ExprKind, PostParseError> {
             kind => panic!("a value was expected, found {kind:?}"),
         },
         [_, _] => ExprKind::Null,
+        [TreeNode::Leaf(open), inner, _]
+            if open.kind == ParserTokenKind::Punctuation(Punctuation::LBrack) =>
+        {
+            ExprKind::DeRed(Box::new(expression(inner)?))
+        }
         [TreeNode::Leaf(_), inner, _] => expression(inner)?.kind,
         [ty, _, _] => ExprKind::SizeOf(type_spec(ty)?),
         _ => unreachable!(),

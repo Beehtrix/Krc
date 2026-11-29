@@ -143,7 +143,7 @@ fn line(f: &mut fmt::Formatter, statement: &Statement, depth: usize) -> fmt::Res
         }
         StatementKind::Break => writeln!(f, "break"),
         StatementKind::Continue => writeln!(f, "continue"),
-        StatementKind::Store { place, value } => writeln!(f, "{place} = {value}"),
+        StatementKind::Store { place, value } => writeln!(f, "[{place}] = {value}"),
     }
 }
 

@@ -167,11 +167,18 @@ fn place_assignment(node: &TreeNode) -> Result<StatementKind, PostParseError> {
 
     let target_loca = match branch(place).1 {
         [_, expr, _] => expression(expr)?,
+        [list, _, expr, _] => todo!(
+            "the list index is stille WIP, rn only the pointers and addresses are in progress"
+        ),
         _ => unreachable!(),
     };
-
     println!("place assignment: target_loca = {target_loca}, expr = {expr}");
-    todo!();
+
+    Ok(StatementKind::Store {
+        place: target_loca,
+        value: expr,
+    })
+    // todo!();
 }
 
 /// ForLoop → Arguments 세면서 Block: `수를 1부터 끝까지`, or `정수 수를 …` to declare 수
