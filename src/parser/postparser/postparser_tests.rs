@@ -321,3 +321,51 @@ fn counter_with_too_few_names_is_the_error() {
     };
     assert_eq!(error(source), (kind, "세 정수 가와 나"));
 }
+
+#[test]
+fn brackets_in_an_expression_read_through_the_address() {
+    let program = ast(&in_main("    나는 [가]예요."));
+    let StatementKind::Init(Init { value, .. }) = &body(&program)[1].kind else {
+        panic!("an Init was expected");
+    };
+    let ExprKind::DeRed(address) = &value.kind else {
+        panic!("a DeRed was expected, found {value}");
+    };
+    assert!(matches!(&address.kind, ExprKind::Name(name) if name == "가"));
+}
+
+#[test]
+fn brackets_in_brackets_read_two_levels_down() {
+    let program = ast(&in_main("    나는 [[가]]예요."));
+    let StatementKind::Init(Init { value, .. }) = &body(&program)[1].kind else {
+        panic!("an Init was expected");
+    };
+    let ExprKind::DeRed(outer) = &value.kind else {
+        panic!("a DeRed was expected, found {value}");
+    };
+    assert!(matches!(outer.kind, ExprKind::DeRed(_)), "{outer}");
+}
+
+/// The brackets of the place belong to the statement: `place` is the address, not a DeRed
+#[test]
+fn brackets_before_topic_write_through_the_address() {
+    let program = ast(&in_main("    [가]는 ([가] + 1)이에요."));
+    let StatementKind::Store { place, value } = &body(&program)[1].kind else {
+        panic!("a Store was expected");
+    };
+    assert!(
+        matches!(&place.kind, ExprKind::Name(name) if name == "가"),
+        "{place}"
+    );
+    let ExprKind::Binary { left, .. } = &value.kind else {
+        panic!("a Binary was expected, found {value}");
+    };
+    assert!(matches!(left.kind, ExprKind::DeRed(_)), "{left}");
+}
+
+#[test]
+fn type_as_the_value_of_a_place_is_the_error() {
+    let source = in_main("    [가]는 정수예요.");
+    let (kind, _) = error(&source);
+    assert_eq!(kind, PostParseErrorKind::PlaceWithoutValue);
+}
