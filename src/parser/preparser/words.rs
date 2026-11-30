@@ -53,7 +53,7 @@ pub(super) const PARTICULES: &[(&str, Particle)] = &[
     ("인", ThatIs),
 ];
 
-/// Every type word; `&` after a type is also `Address`, handled elsewhere
+/// Every type word; `@` after a type is also `Address`, handled elsewhere
 pub(super) const TYPES: &[(&str, Type)] = &[
     ("정수", Type::Int),
     ("소수", Type::Float),
