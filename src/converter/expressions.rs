@@ -1,5 +1,5 @@
 use crate::lexer::span::Span;
-use crate::parser::postparser::structs::{Argument, Expr, ExprKind, Function, Type};
+use crate::parser::postparser::structs::{Argument, Expr, ExprKind, Function, Type, UnaryOp};
 
 use super::convert_error::{ConvertError, ConvertErrorKind};
 use super::converter::Converter;
@@ -67,6 +67,18 @@ impl<'a> Converter<'a> {
                 unsigned: true,
             }),
             ExprKind::Unary { op, operand } => {
+                let has_address = matches!(
+                    operand.kind,
+                    ExprKind::Name(_)
+                        | ExprKind::Unary {
+                            op: UnaryOp::AddrOf,
+                            ..
+                        }
+                );
+                if matches!(op, UnaryOp::AddrOf) && !has_address {
+                    let kind = ConvertErrorKind::AddressOfValue;
+                    return Err(ConvertError::new(kind, expr.span));
+                }
                 let ty = self.get_type(operand, scope)?;
                 op.result_type(&ty)
                     .ok_or_else(|| operands_error(op.source_name(), &[&ty], expr.span))

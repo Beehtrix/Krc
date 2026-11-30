@@ -640,25 +640,34 @@ fn particle_after_a_latin_name() {
 }
 
 #[test]
-fn ampersand_after_a_type_is_an_address() {
-    assert_eq!(pre("정수&"), [Type(Type::Int), Type(Type::Address)]);
-    // repeatable: each `&` is a type, so the next one follows a type too
+fn at_after_a_type_is_an_address() {
+    assert_eq!(pre("정수@"), [Type(Type::Int), Type(Type::Address)]);
+    // repeatable: each `@` is a type, so the next one follows a type too
     assert_eq!(
-        pre("정수&&"),
+        pre("정수@@"),
         [Type(Type::Int), Type(Type::Address), Type(Type::Address)]
     );
-    // anywhere else, the operator
+    // anywhere else, the operator: the address of a variable
     assert_eq!(
-        pre("1 & 2"),
-        [Int(1), ParserTokenKind::Operator(Operator::Amp), Int(2)]
+        pre("1 @ 2"),
+        [Int(1), ParserTokenKind::Operator(Operator::At), Int(2)]
     );
-    let tokens = pre_parse(&tokenize("정수&").unwrap()).unwrap().tokens;
+    let tokens = pre_parse(&tokenize("정수@").unwrap()).unwrap().tokens;
     assert_eq!(tokens[1].span, Span::new(6, 7));
 }
 
 #[test]
-fn parameter_after_an_ampersand() {
-    assert_names("인사하다(정수& 가, 문자 && 나) { }", &["가", "나"]);
+fn parameter_after_an_at() {
+    assert_names("인사하다(정수@ 가, 문자 @@ 나) { }", &["가", "나"]);
+}
+
+/// `&` is the bitwise and only, even right after a type
+#[test]
+fn ampersand_after_a_type_is_the_operator() {
+    assert_eq!(
+        pre("정수&"),
+        [Type(Type::Int), ParserTokenKind::Operator(Operator::Amp)]
+    );
 }
 
 #[test]

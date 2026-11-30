@@ -1,0 +1,6 @@
+// Converter: `@` takes the address of a variable only, 5 has none.
+
+정수를 반환하는 main() {
+    위치는 (@5)예요.
+    0을 반환해요.
+}

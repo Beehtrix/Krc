@@ -196,10 +196,10 @@ impl PreParser<'_> {
         ))
     }
 
-    /// `&` right after a type is `주소`: `정수&` → Type(Int) + Type(Address); since it becomes a
-    /// type itself, `정수&&` is two addresses. Before the declared names, so that `정수& 가)`
-    /// declares 가; anywhere else `&` stays the operator
-    pub(super) fn amp_after_a_type(
+    /// `@` right after a type is `주소`: `정수@` → Type(Int) + Type(Address); since it becomes a
+    /// type itself, `정수@@` is two addresses. Before the declared names, so that `정수@ 가)`
+    /// declares 가; anywhere else `@` stays the operator, the address of a variable
+    pub(super) fn at_after_a_type(
         parsed: Vec<ParserToken>,
         last: Option<&ParserToken>,
     ) -> Vec<ParserToken> {
@@ -207,7 +207,7 @@ impl PreParser<'_> {
             (
                 [
                     ParserToken {
-                        kind: ParserTokenKind::Operator(Operator::Amp),
+                        kind: ParserTokenKind::Operator(Operator::At),
                         span,
                     },
                 ],

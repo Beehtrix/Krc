@@ -13,13 +13,13 @@ fn is_number(ty: &Type) -> bool {
 }
 
 impl UnaryOp {
-    /// `-`, `~` or `&` before an operand; `Not` has no token: the post-parser builds it for
+    /// `-`, `~` or `@` before an operand; `Not` has no token: the post-parser builds it for
     /// `아니면` and `아닌 동안`
     pub fn from_token(kind: &ParserTokenKind) -> Self {
         match kind {
             ParserTokenKind::Operator(Operator::Minus) => UnaryOp::Neg,
             ParserTokenKind::Operator(Operator::Tilde) => UnaryOp::BitNot,
-            ParserTokenKind::Operator(Operator::Amp) => UnaryOp::AddrOf,
+            ParserTokenKind::Operator(Operator::At) => UnaryOp::AddrOf,
             kind => panic!("a unary operator was expected, found {kind:?}"),
         }
     }
@@ -38,7 +38,7 @@ impl UnaryOp {
             UnaryOp::Neg => is_number(ty),
             UnaryOp::BitNot => matches!(ty, Type::Int { .. }),
             UnaryOp::Not => *ty == Type::Bool,
-            // `&가`: the address of a `가` of any type
+            // `@가`: the address of a `가` of any type
             UnaryOp::AddrOf => return Some(Type::Address(Box::new(ty.clone()))),
         };
         accepted.then(|| ty.clone())
@@ -68,7 +68,7 @@ impl fmt::Display for UnaryOp {
             UnaryOp::Neg => "-",
             UnaryOp::BitNot => "~",
             UnaryOp::Not => "!",
-            UnaryOp::AddrOf => "&",
+            UnaryOp::AddrOf => "@",
         };
         write!(f, "{symbol}")
     }
@@ -98,6 +98,7 @@ impl BinaryOp {
                 Operator::Slash => BinaryOp::Div,
                 Operator::Percent => BinaryOp::Rem,
                 Operator::Tilde => panic!("~ is no binary operator"),
+                Operator::At => panic!("@ is no binary operator"),
             },
             kind => panic!("a binary operator was expected, found {kind:?}"),
         }

@@ -49,6 +49,7 @@ impl Lexer<'_> {
             '/' => Slash,
             '%' => Percent,
             '&' => Amp,
+            '@' => At,
             '|' => Pipe,
             '^' => Caret,
             '~' => Tilde,

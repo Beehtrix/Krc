@@ -83,7 +83,7 @@ impl<'a> PreParser<'a> {
                 // Main use of preparser !!!
                 None => self.transform_token(token, prev)?,
             };
-            let parsed = Self::amp_after_a_type(parsed, tokens.last());
+            let parsed = Self::at_after_a_type(parsed, tokens.last());
             self.check_parentheses(&parsed);
             tokens.extend(parsed);
             if token.kind == LexerTokenKind::Eof {
