@@ -1,0 +1,15 @@
+// #6: a 1-byte 문자 written through its address: 앞, next to it on the stack, keeps its value.
+// `echo $?` prints 42 after the run.
+정수를 반환하는 main() {
+    사십은 40이에요.
+    앞은 사십을 문자로 바꾼 값이에요.
+    백은 100이에요.
+    뒤는 백을 문자로 바꾼 값이에요.
+    둘은 2예요.
+    작은둘은 둘을 문자로 바꾼 값이에요.
+    위치는 (&뒤)예요.
+    [위치]는 작은둘이에요.
+    앞수는 앞을 정수로 바꾼 값이에요.
+    뒤수는 뒤를 정수로 바꾼 값이에요.
+    (앞수 + 뒤수)를 반환해요.
+}
