@@ -236,6 +236,14 @@
         {
           "type": "STRING",
           "value": "또는"
+        },
+        {
+          "type": "STRING",
+          "value": "이에요"
+        },
+        {
+          "type": "STRING",
+          "value": "예요"
         }
       ]
     },
@@ -300,6 +308,10 @@
         },
         {
           "type": "STRING",
+          "value": "@"
+        },
+        {
+          "type": "STRING",
           "value": "|"
         },
         {
@@ -359,6 +371,14 @@
         {
           "type": "STRING",
           "value": "}"
+        },
+        {
+          "type": "STRING",
+          "value": "["
+        },
+        {
+          "type": "STRING",
+          "value": "]"
         }
       ]
     }

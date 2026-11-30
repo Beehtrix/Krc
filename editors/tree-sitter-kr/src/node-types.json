@@ -181,6 +181,18 @@
     "named": false
   },
   {
+    "type": "@",
+    "named": false
+  },
+  {
+    "type": "[",
+    "named": false
+  },
+  {
+    "type": "]",
+    "named": false
+  },
+  {
     "type": "^",
     "named": false
   },
@@ -305,7 +317,15 @@
     "named": false
   },
   {
+    "type": "예요",
+    "named": false
+  },
+  {
     "type": "외부",
+    "named": false
+  },
+  {
+    "type": "이에요",
     "named": false
   },
   {
