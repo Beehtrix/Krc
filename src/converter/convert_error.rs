@@ -14,7 +14,10 @@ pub enum ConvertErrorKind {
     /// A name that is no variable of the blocks around it
     UnknownVariable(String),
     /// No function of this verb takes arguments of these types
-    UnknownFunction { verb: String, types: String },
+    UnknownFunction {
+        verb: String,
+        types: String,
+    },
     /// A new value (`가는 1이에요.`) or `세면서` on a `고정된` variable
     AssignToConstant(String),
     /// `반환해요` in a function without `TYPE을 반환하는`
@@ -28,7 +31,10 @@ pub enum ConvertErrorKind {
     /// `main` does not return a 정수
     MainNotInteger,
     /// `반환해요` of a value whose type is not the `TYPE을 반환하는` of its function
-    WrongReturnType { expected: String, found: String },
+    WrongReturnType {
+        expected: String,
+        found: String,
+    },
     /// A new value (`가는 1이에요.`) whose type is not the type of its variable
     WrongAssignType {
         name: String,
@@ -36,13 +42,23 @@ pub enum ConvertErrorKind {
         found: String,
     },
     /// An operator on operands it does not take: `1 + 참`, `참 그리고 1`
-    WrongOperands { op: String, types: String },
+    WrongOperands {
+        op: String,
+        types: String,
+    },
     /// Several functions of this verb take these arguments, through their literals
-    AmbiguousCall { verb: String, types: String },
+    AmbiguousCall {
+        verb: String,
+        types: String,
+    },
     /// A literal whose value does not fit in the type it goes in: `-1` for a 부호 없는 정수
     LiteralOutOfRange(String),
     /// `바꾸다` between types it cannot convert: a 문자 주소 to a 소수
-    InvalidCast { from: String, to: String },
+    InvalidCast {
+        from: String,
+        to: String,
+    },
+    AddressOfValue,
     /// The condition of `만약` or `동안` is not a 논리
     NotBool,
     /// A bound or the variable of `세면서` is not a 정수
@@ -128,6 +144,7 @@ impl fmt::Display for ConvertErrorKind {
             Self::InvalidCast { from, to } => {
                 write!(f, "바꾸다 cannot convert a {from} to a {to}")
             }
+            Self::AddressOfValue => write!(f, "& takes the address of a variable only"),
             Self::NotBool => write!(f, "a condition must be a 논리"),
             Self::NotInteger => write!(f, "the bounds and the variable of 세면서 must be 정수"),
             Self::BreakOutOfLoop => write!(f, "그만해요 can only be used in a loop"),
