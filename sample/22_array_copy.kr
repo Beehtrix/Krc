@@ -1,0 +1,16 @@
+/*
+ * 22_array_copy.kr: `나는 가예요` copies the 24 bytes of an array (issue #6), by rep movsb:
+ * writing 가 afterwards leaves 나 unchanged.
+ * `echo $?` prints 42 after the run.
+ */
+
+정수를 반환하는 main() {
+    가는 정수 3개예요.
+    나는 정수 3개예요.
+    가[0]는 10이에요.
+    가[1]는 12예요.
+    가[2]는 20이에요.
+    나는 가예요.
+    가[0]는 0이에요.                      // 나[0] keeps 10
+    (나[0] + 나[1] + 나[2])를 반환해요.   // 10 + 12 + 20
+}
