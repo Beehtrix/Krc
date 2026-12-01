@@ -502,10 +502,8 @@ impl<'a> Converter<'a> {
     ) -> Result<Vec<IrInstr>, ConvertError> {
         let ret_ty = self.get_type(value, scope)?;
         let Some(fnc) = scope.function() else {
-            return Err(ConvertError {
-                kind: ConvertErrorKind::ReturnWithoutType("".to_string()),
-                span,
-            });
+            let kind = ConvertErrorKind::ReturnWithoutType("".to_string());
+            return Err(ConvertError::new(kind, span));
         };
         let Some(decl_ret_ty) = &fnc.return_type else {
             let kind = ConvertErrorKind::ReturnWithoutType(fnc.name.clone());

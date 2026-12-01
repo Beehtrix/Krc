@@ -1,4 +1,5 @@
 use std::fmt;
+use std::panic::Location;
 
 use crate::lexer::span::Span;
 
@@ -28,11 +29,18 @@ pub enum PostParseErrorKind {
 pub struct PostParseError {
     pub kind: PostParseErrorKind,
     pub span: Span,
+    /// the line of the compiler that made this error, printed by debug builds
+    pub origin: &'static Location<'static>,
 }
 
 impl PostParseError {
+    #[track_caller]
     pub fn new(kind: PostParseErrorKind, span: Span) -> Self {
-        Self { kind, span }
+        Self {
+            kind,
+            span,
+            origin: Location::caller(),
+        }
     }
 }
 

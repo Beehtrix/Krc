@@ -43,6 +43,7 @@ impl<'a> Lexer<'a> {
     }
 
     /// An error spanning from `start` to the current position
+    #[track_caller]
     pub(super) fn error(&self, kind: LexErrorKind, start: usize) -> LexError {
         LexError::new(kind, Span::new(start, self.pos))
     }

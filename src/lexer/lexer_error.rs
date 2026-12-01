@@ -1,4 +1,5 @@
 use std::fmt;
+use std::panic::Location;
 
 use super::span::Span;
 
@@ -28,11 +29,18 @@ pub enum LexErrorKind {
 pub struct LexError {
     pub kind: LexErrorKind,
     pub span: Span,
+    /// the line of the compiler that made this error, printed by debug builds
+    pub origin: &'static Location<'static>,
 }
 
 impl LexError {
+    #[track_caller]
     pub fn new(kind: LexErrorKind, span: Span) -> Self {
-        Self { kind, span }
+        Self {
+            kind,
+            span,
+            origin: Location::caller(),
+        }
     }
 }
 
