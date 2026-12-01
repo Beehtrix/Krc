@@ -76,6 +76,7 @@ impl<'a> PreParser<'a> {
     fn run(mut self) -> Result<PreParsed, PreParseError> {
         let mut tokens = Vec::new();
         let mut prev = None;
+        let mut ats = Vec::new();
         loop {
             let token = self.bump();
             let parsed = match self.merge_unsigned(token) {
@@ -83,7 +84,7 @@ impl<'a> PreParser<'a> {
                 // Main use of preparser !!!
                 None => self.transform_token(token, prev)?,
             };
-            let parsed = Self::at_after_a_type(parsed, tokens.last());
+            let parsed = Self::at_before_a_type(parsed, &mut ats);
             self.check_parentheses(&parsed);
             tokens.extend(parsed);
             if token.kind == LexerTokenKind::Eof {

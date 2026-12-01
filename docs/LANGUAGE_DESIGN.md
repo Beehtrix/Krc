@@ -314,7 +314,7 @@ choice against the 받침 (`나을` → "받침이 없으니 '를'을 쓰세요"
 평균은 0.5예요              // 소수, holds 0.5
 개수는 정수예요             // 정수, default value 0
 이름은 문자 주소예요        // 문자 주소 (char*), holds 빈 주소
-이름은 문자@예요            // the same, with the @ abbreviation
+이름은 @문자예요            // the same, with the @ abbreviation
 점수는 정수 10개예요        // array of 10 정수, all 0
 ```
 
@@ -365,7 +365,7 @@ A file calls a function of another file through a declaration without a body and
 | | float (32 bits) | `짧은 소수` | same modifier as `짧은 정수` |
 | | boolean | `논리` | "logic"; `논리를` |
 | | character | `문자` | `문자를` |
-| | pointer | `TYPE 주소` or `TYPE@` | "address": `정수 주소 가` = `정수@ 가` = 가, address of an integer; `@` abbreviates `주소`, attached or not (`정수@`, `정수 @`), repeatable (`정수@@` = `정수 주소 주소`); `@가` is the address of the variable 가 |
+| | pointer | `TYPE 주소` or `@TYPE` | "address": `정수 주소 가` = `@정수 가` = 가, address of an integer; `@` before the type abbreviates `주소` after it, attached or not (`@정수`, `@ 정수`), repeatable (`@@정수` = `정수 주소 주소`), modifiers included (`@짧은 정수` = `짧은 정수 주소`); `@정수 3개` is an array of 3 addresses, an address of an array is written `정수 3개 주소`; `@가` is the address of the variable 가 |
 | | array | `TYPE N개` | counter 개: `정수 10개 가` = 가, 10 integers; concept: 배열 |
 
 ### Addresses and arrays
@@ -475,9 +475,9 @@ Assignment (`=`, `+=`…) and `++` / `--` do not exist: write the new value like
 `>>` on a signed integer is arithmetic (`sar`), on a `부호 없는` one logical (`shr`).
 
 `&` is only the bitwise AND. `@` takes the address of a variable (`@가`, the `&가` of C), and
-after a type word (`정수`, `문자`…) it is the abbreviation of `주소` (see Types). The parser knows
-the type words, so there is no ambiguity: `문자@ 형식` is a type, `(@가)` an address, `가 & 3` a
-bitwise AND. `&` is no address so that `&&` stays free: `가 && 나` is no logical AND, write
+before a type word (`정수`, `짧은`, `부호 없는`…) it is the abbreviation of `주소` (see Types):
+`@` always points the same way, toward the address. The parser knows the type words, so there is
+no ambiguity: `@문자 형식` is a type, `(@가)` an address, `가 & 3` a bitwise AND. `&` is no address so that `&&` stays free: `가 && 나` is no logical AND, write
 `그리고`.
 
 ## Word operators

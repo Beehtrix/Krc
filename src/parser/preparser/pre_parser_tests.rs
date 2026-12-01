@@ -640,25 +640,53 @@ fn particle_after_a_latin_name() {
 }
 
 #[test]
-fn at_after_a_type_is_an_address() {
-    assert_eq!(pre("정수@"), [Type(Type::Int), Type(Type::Address)]);
-    // repeatable: each `@` is a type, so the next one follows a type too
+fn at_before_a_type_is_an_address() {
+    assert_eq!(pre("@정수"), [Type(Type::Int), Type(Type::Address)]);
+    // repeatable, attached or not
     assert_eq!(
-        pre("정수@@"),
+        pre("@@ 정수"),
         [Type(Type::Int), Type(Type::Address), Type(Type::Address)]
+    );
+    // the particle stays after the address: 정수 주소예요
+    assert_eq!(
+        pre("@정수예요"),
+        [
+            Type(Type::Int),
+            Type(Type::Address),
+            Particle(Particle::ItIs)
+        ]
+    );
+    // a modifier is part of the type: the address comes after 정수
+    assert_eq!(
+        pre("@짧은 정수"),
+        [
+            Keyword(Keyword::Short),
+            Type(Type::Int),
+            Type(Type::Address)
+        ]
     );
     // anywhere else, the operator: the address of a variable
     assert_eq!(
         pre("1 @ 2"),
         [Int(1), ParserTokenKind::Operator(Operator::At), Int(2)]
     );
-    let tokens = pre_parse(&tokenize("정수@").unwrap()).unwrap().tokens;
-    assert_eq!(tokens[1].span, Span::new(6, 7));
+    // the old form: `@` after a type is the operator, the parser refuses it
+    assert_eq!(
+        pre("정수@ 1"),
+        [
+            Type(Type::Int),
+            ParserTokenKind::Operator(Operator::At),
+            Int(1)
+        ]
+    );
+    // the address keeps the span of its `@`
+    let tokens = pre_parse(&tokenize("@정수").unwrap()).unwrap().tokens;
+    assert_eq!(tokens[1].span, Span::new(0, 1));
 }
 
 #[test]
 fn parameter_after_an_at() {
-    assert_names("인사하다(정수@ 가, 문자 @@ 나) { }", &["가", "나"]);
+    assert_names("인사하다(@정수 가, @@ 문자 나) { }", &["가", "나"]);
 }
 
 /// `&` is the bitwise and only, even right after a type

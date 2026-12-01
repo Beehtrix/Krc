@@ -196,27 +196,50 @@ impl PreParser<'_> {
         ))
     }
 
-    /// `@` right after a type is `주소`: `정수@` → Type(Int) + Type(Address); since it becomes a
-    /// type itself, `정수@@` is two addresses. Before the declared names, so that `정수@ 가)`
-    /// declares 가; anywhere else `@` stays the operator, the address of a variable
-    pub(super) fn at_after_a_type(
+    /// `@` right before a type is `주소` after it: `@정수` → Type(Int) + Type(Address), `@@정수`
+    /// two addresses, `@짧은 정수` waits for 정수. Each `@` is held in `ats` until the next word
+    /// shows whether a type follows; anywhere else `@` stays the operator, the address of a
+    /// variable. Before the declared names, so that `@정수 가)` declares 가
+    pub(super) fn at_before_a_type(
         parsed: Vec<ParserToken>,
-        last: Option<&ParserToken>,
+        ats: &mut Vec<Span>,
     ) -> Vec<ParserToken> {
-        match (parsed.as_slice(), last.map(|token| &token.kind)) {
-            (
-                [
-                    ParserToken {
-                        kind: ParserTokenKind::Operator(Operator::At),
-                        span,
-                    },
-                ],
-                Some(ParserTokenKind::Type(_)),
-            ) => vec![ParserToken::new(
-                ParserTokenKind::Type(Type::Address),
-                *span,
-            )],
-            _ => parsed,
+        if let [
+            ParserToken {
+                kind: ParserTokenKind::Operator(Operator::At),
+                span,
+            },
+        ] = parsed.as_slice()
+        {
+            ats.push(*span);
+            return Vec::new();
+        }
+        if ats.is_empty() {
+            return parsed;
+        }
+        let base = parsed.iter().position(
+            |token| matches!(token.kind, ParserTokenKind::Type(ty) if ty != Type::Address),
+        );
+        let modifier = matches!(
+            parsed.first().map(|token| &token.kind),
+            Some(ParserTokenKind::Keyword(Keyword::Short | Keyword::Unsigned))
+        );
+        match base {
+            // `짧은`, `부호 없는` alone: the base type is in the next word
+            None if modifier => parsed,
+            Some(base) if base == 0 || modifier => {
+                let addresses = ats
+                    .drain(..)
+                    .map(|span| ParserToken::new(ParserTokenKind::Type(Type::Address), span));
+                let mut tokens = parsed;
+                tokens.splice(base + 1..base + 1, addresses);
+                tokens
+            }
+            _ => ats
+                .drain(..)
+                .map(|span| ParserToken::new(ParserTokenKind::Operator(Operator::At), span))
+                .chain(parsed)
+                .collect(),
         }
     }
 }

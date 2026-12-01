@@ -118,16 +118,16 @@ fn one_char_operators() {
     );
 }
 
-/// `@` after a type is `주소`: the lexer only sees an `At`, the parser decides
+/// `@` before a type is `주소`: the lexer only sees an `At`, the pre-parser decides
 #[test]
 fn pointer_at() {
     assert_eq!(
-        kinds("문자@ 형식"),
-        [hangul("문자"), Operator(At), hangul("형식")]
+        kinds("@문자 형식"),
+        [Operator(At), hangul("문자"), hangul("형식")]
     );
     assert_eq!(
-        kinds("정수@@"),
-        [hangul("정수"), Operator(At), Operator(At)]
+        kinds("@@정수"),
+        [Operator(At), Operator(At), hangul("정수")]
     );
 }
 
