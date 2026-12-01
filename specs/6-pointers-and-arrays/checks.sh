@@ -8,4 +8,4 @@ check "codegen_load" source_has 'Instr::Load' src/codegen
 check "codegen_store" source_has 'Instr::Store' src/codegen
 check "codegen_addr_of" source_has 'Instr::AddrOf' src/codegen
 manual "Write the syntax of @name, [address] and name[i] in docs/LANGUAGE_DESIGN.md (nothing there yet)"
-manual "Add a sample under sample/ that runs, with pointers and indexing"
+manual "Add a sample under sample/ with pointers: sample/21_arrays.kr has the indexing only"

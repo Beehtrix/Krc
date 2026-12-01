@@ -1,0 +1,23 @@
+/*
+ * 21_arrays.kr: arrays (issue #6). `표[수]` reads and writes an element, the index can be a
+ * variable, a 짧은 정수 index is widened to 8 bytes, and the elements of a 짧은 정수 array
+ * take 4 bytes each.
+ * `echo $?` prints 42 after the run.
+ */
+
+정수를 반환하는 main() {
+    표는 정수 4개예요.
+    수는 정수예요.
+    수를 0부터 4까지 세면서 {
+        표[수]는 (수 * 3)이에요.          // 0, 3, 6, 9
+    }
+    작은은 짧은 정수예요.
+    작은은 3이에요.
+    표[작은]는 (표[작은] + 9)예요.        // 표[3] = 18
+    짧은표는 짧은 정수 3개예요.
+    짧은표[1]는 7이에요.
+    짧은표[2]는 1이에요.                  // 짧은표[1] keeps 7
+    긴값은 짧은표[1]를 정수로 바꾼 값이에요.
+    합은 (표[0] + 표[1] + 표[2] + 표[3] + 긴값)이에요.
+    (합 + 8)을 반환해요.                  // 0 + 3 + 6 + 18 + 7 + 8
+}

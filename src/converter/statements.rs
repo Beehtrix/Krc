@@ -277,6 +277,11 @@ impl<'a> Converter<'a> {
         ir_func: &mut IrFunc,
         instrs: &mut Vec<IrInstr>,
     ) -> Result<IrOperand, ConvertError> {
+        if matches!(op, UnaryOp::AddrOf) && matches!(operand.kind, ExprKind::Index { .. }) {
+            let (addr, _) = self.place_address(operand, scope, ir_func, instrs)?;
+            return Ok(addr);
+        }
+
         let src = self.convert_expr(operand, scope, ir_func, instrs)?;
         let dest = ir_func.new_var(ty);
         instrs.push(match op {

@@ -70,6 +70,7 @@ impl<'a> Converter<'a> {
                 let has_address = matches!(
                     operand.kind,
                     ExprKind::Name(_)
+                        | ExprKind::Index { .. }
                         | ExprKind::Unary {
                             op: UnaryOp::AddrOf,
                             ..
