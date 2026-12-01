@@ -346,17 +346,19 @@ fn brackets_in_brackets_read_two_levels_down() {
     assert!(matches!(outer.kind, ExprKind::DeRed(_)), "{outer}");
 }
 
-/// The brackets of the place belong to the statement: `place` is the address, not a DeRed
+/// `place` is the place written, the same expression as when it is read: a DeRed
 #[test]
 fn brackets_before_topic_write_through_the_address() {
-    let program = ast(&in_main("    [가]는 ([가] + 1)이에요."));
+    let source = in_main("    [가]는 ([가] + 1)이에요.");
+    let program = ast(&source);
     let StatementKind::Store { place, value } = &body(&program)[1].kind else {
         panic!("a Store was expected");
     };
-    assert!(
-        matches!(&place.kind, ExprKind::Name(name) if name == "가"),
-        "{place}"
-    );
+    let ExprKind::DeRed(address) = &place.kind else {
+        panic!("a DeRed was expected, found {place}");
+    };
+    assert!(matches!(&address.kind, ExprKind::Name(name) if name == "가"));
+    assert_eq!(text(&source, place.span), "[가]");
     let ExprKind::Binary { left, .. } = &value.kind else {
         panic!("a Binary was expected, found {value}");
     };
@@ -368,4 +370,45 @@ fn type_as_the_value_of_a_place_is_the_error() {
     let source = in_main("    [가]는 정수예요.");
     let (kind, _) = error(&source);
     assert_eq!(kind, PostParseErrorKind::PlaceWithoutValue);
+}
+
+#[test]
+fn brackets_after_a_name_read_an_element() {
+    let program = ast(&in_main("    나는 가[2]예요."));
+    let StatementKind::Init(Init { value, .. }) = &body(&program)[1].kind else {
+        panic!("an Init was expected");
+    };
+    let ExprKind::Index { base, index } = &value.kind else {
+        panic!("an Index was expected, found {value}");
+    };
+    assert!(matches!(&base.kind, ExprKind::Name(name) if name == "가"));
+    assert!(matches!(index.kind, ExprKind::Int(2, _, _)), "{index}");
+}
+
+#[test]
+fn brackets_after_a_name_before_topic_write_an_element() {
+    let source = in_main("    가[2]는 (가[1] + 1)이에요.");
+    let program = ast(&source);
+    let StatementKind::Store { place, value } = &body(&program)[1].kind else {
+        panic!("a Store was expected");
+    };
+    assert!(matches!(place.kind, ExprKind::Index { .. }), "{place}");
+    assert_eq!(text(&source, place.span), "가[2]");
+    let ExprKind::Binary { left, .. } = &value.kind else {
+        panic!("a Binary was expected, found {value}");
+    };
+    assert!(matches!(left.kind, ExprKind::Index { .. }), "{left}");
+}
+
+/// `가[1][2]`: the left side of `Primary [ Expression ]` is a Primary, so indexes chain
+#[test]
+fn two_brackets_after_a_name_index_twice() {
+    let program = ast(&in_main("    나는 가[1][2]예요."));
+    let StatementKind::Init(Init { value, .. }) = &body(&program)[1].kind else {
+        panic!("an Init was expected");
+    };
+    let ExprKind::Index { base, .. } = &value.kind else {
+        panic!("an Index was expected, found {value}");
+    };
+    assert!(matches!(base.kind, ExprKind::Index { .. }), "{base}");
 }

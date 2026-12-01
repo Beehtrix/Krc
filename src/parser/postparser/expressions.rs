@@ -40,6 +40,7 @@ pub(super) fn expression(node: &TreeNode) -> Result<Expr, PostParseError> {
 }
 
 /// Primary → Int | Float | Str | Bool | Name | 빈 주소 | TypeSpec 의 크기 | ( Expression )
+///         | [ Expression ] | Primary [ Expression ]
 /// `( Expression )` gives the expression, its span set to the parentheses by `expression`
 fn primary(children: &[TreeNode]) -> Result<ExprKind, PostParseError> {
     Ok(match children {
@@ -59,6 +60,10 @@ fn primary(children: &[TreeNode]) -> Result<ExprKind, PostParseError> {
         }
         [TreeNode::Leaf(_), inner, _] => expression(inner)?.kind,
         [ty, _, _] => ExprKind::SizeOf(type_spec(ty)?),
+        [base, _, index, _] => ExprKind::Index {
+            base: Box::new(expression(base)?),
+            index: Box::new(expression(index)?),
+        },
         _ => unreachable!(),
     })
 }

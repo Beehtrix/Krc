@@ -171,11 +171,13 @@ pub struct For {
 
 /// An expression and its source: `(가 + 나)` with its parentheses, a call from the first argument
 /// of its chain to its verb
+#[derive(Debug)]
 pub struct Expr {
     pub kind: ExprKind,
     pub span: Span,
 }
 
+#[derive(Debug)]
 pub enum ExprKind {
     Int(i64, bool, bool),
     Float(f64, bool),
@@ -202,10 +204,17 @@ pub enum ExprKind {
         args: Vec<Argument>,
     },
 
+    /// `[위치]`: the value at the address 위치
     DeRed(Box<Expr>),
+    /// `가[2]`: the element 2 of the array 가
+    Index {
+        base: Box<Expr>,
+        index: Box<Expr>,
+    },
 }
 
 /// An argument of a call, with its particle: the particle says its role (`결과에`: into 결과)
+#[derive(Debug)]
 pub enum Argument {
     /// `가를`, `3과`, `결과에`, `1부터`, `끝까지`
     Value { value: Expr, particle: Particle },

@@ -166,19 +166,26 @@ fn place_assignment(node: &TreeNode) -> Result<StatementKind, PostParseError> {
     let expr = declaration_value(declared)?;
 
     let target_loca = match branch(place).1 {
-        [_, expr, _] => expression(expr)?,
-        [list, _, expr, _] => todo!(
-            "the list index is stille WIP, rn only the pointers and addresses are in progress"
-        ),
+        // `[위치]는`: the value at the address 위치
+        [_, address, _] => Expr {
+            span: span(place),
+            kind: ExprKind::DeRed(Box::new(expression(address)?)),
+        },
+        // `가[2]는`: the element 2 of 가
+        [base, _, index, _] => Expr {
+            span: span(place),
+            kind: ExprKind::Index {
+                base: Box::new(expression(base)?),
+                index: Box::new(expression(index)?),
+            },
+        },
         _ => unreachable!(),
     };
-    println!("place assignment: target_loca = {target_loca}, expr = {expr}");
 
     Ok(StatementKind::Store {
         place: target_loca,
         value: expr,
     })
-    // todo!();
 }
 
 /// ForLoop → Arguments 세면서 Block: `수를 1부터 끝까지`, or `정수 수를 …` to declare 수
