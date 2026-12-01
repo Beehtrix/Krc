@@ -43,6 +43,8 @@ pub enum ConvertErrorKind {
     LiteralOutOfRange(String),
     /// `바꾸다` between types it cannot convert: a 문자 주소 to a 소수
     InvalidCast { from: String, to: String },
+    /// `@` on something that is no variable: `@5`, `@(가 + 1)` have no address
+    AddressOfValue,
     /// The condition of `만약` or `동안` is not a 논리
     NotBool,
     /// A bound or the variable of `세면서` is not a 정수
@@ -128,6 +130,7 @@ impl fmt::Display for ConvertErrorKind {
             Self::InvalidCast { from, to } => {
                 write!(f, "바꾸다 cannot convert a {from} to a {to}")
             }
+            Self::AddressOfValue => write!(f, "@ takes the address of a variable only"),
             Self::NotBool => write!(f, "a condition must be a 논리"),
             Self::NotInteger => write!(f, "the bounds and the variable of 세면서 must be 정수"),
             Self::BreakOutOfLoop => write!(f, "그만해요 can only be used in a loop"),

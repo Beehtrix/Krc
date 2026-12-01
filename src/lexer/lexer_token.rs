@@ -51,8 +51,10 @@ pub enum Operator {
     Slash,
     /// `%`
     Percent,
-    /// `&`
+    /// `&`, the bitwise and only
     Amp,
+    /// `@`: the address of a variable (`@가`), or `주소` right after a type (`정수@`)
+    At,
     /// `|`
     Pipe,
     /// `^`

@@ -1,0 +1,8 @@
+// Converter: 위치 points to a 정수, a 소수 cannot be written there.
+
+정수를 반환하는 main() {
+    수는 10이에요.
+    위치는 (@수)예요.
+    [위치]는 2.5예요.
+    수를 반환해요.
+}

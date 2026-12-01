@@ -314,7 +314,7 @@ choice against the 받침 (`나을` → "받침이 없으니 '를'을 쓰세요"
 평균은 0.5예요              // 소수, holds 0.5
 개수는 정수예요             // 정수, default value 0
 이름은 문자 주소예요        // 문자 주소 (char*), holds 빈 주소
-이름은 문자&예요            // the same, with the & abbreviation
+이름은 문자@예요            // the same, with the @ abbreviation
 점수는 정수 10개예요        // array of 10 정수, all 0
 ```
 
@@ -365,8 +365,42 @@ A file calls a function of another file through a declaration without a body and
 | | float (32 bits) | `짧은 소수` | same modifier as `짧은 정수` |
 | | boolean | `논리` | "logic"; `논리를` |
 | | character | `문자` | `문자를` |
-| | pointer | `TYPE 주소` or `TYPE&` | "address": `정수 주소 가` = `정수& 가` = 가, address of an integer; `&` abbreviates `주소`, attached or not (`정수&`, `정수 &`), repeatable (`정수&&` = `정수 주소 주소`) |
+| | pointer | `TYPE 주소` or `TYPE@` | "address": `정수 주소 가` = `정수@ 가` = 가, address of an integer; `@` abbreviates `주소`, attached or not (`정수@`, `정수 @`), repeatable (`정수@@` = `정수 주소 주소`); `@가` is the address of the variable 가 |
 | | array | `TYPE N개` | counter 개: `정수 10개 가` = 가, 10 integers; concept: 배열 |
+
+### Addresses and arrays
+
+| | Syntax | Meaning | C |
+| --- | --- | --- | --- |
+| address of a variable | `(@수)` | the address of 수, of type `정수 주소` | `&수` |
+| read through an address | `[위치]` | the value 위치 points to | `*위치` |
+| write through an address | `[위치]는 VALUE이에요/예요` | writes VALUE where 위치 points | `*위치 = VALUE` |
+| element of an array | `표[i]` | reads the element i of 표 | `표[i]` |
+| write an element | `표[i]는 VALUE이에요/예요` | writes the element i of 표 | `표[i] = VALUE` |
+| address of an element | `(@표[i])` | the address of the element i, of type `TYPE 주소` | `&표[i]` |
+| copy of an array | `나는 가예요` | copies every element of 가 into 나 | `memcpy(나, 가, sizeof 가)` |
+
+```
+수는 10이에요.
+위치는 (@수)예요.             // 정수 주소
+[위치]는 ([위치] + 5)예요.    // 수 is now 15
+
+표는 정수 4개예요.            // 4 정수, all 0
+표[1]는 7이에요.
+둘째는 (@표[1])이에요.        // 정수 주소 of 표[1]
+[둘째]는 8이에요.             // 표[1] is now 8
+복사는 정수 4개예요.
+복사는 표예요.                // a copy: writing 표 afterwards leaves 복사 unchanged
+```
+
+- `[]` reads or writes only through an address: `[수]` with 수 a `정수`, or through `빈 주소`, is
+  refused. The value written must have the type the address points to.
+- `@` takes the address of a variable or of an element only: `(@5)` is refused.
+- The index is an integer of any size (a `짧은 정수` is widened to 8 bytes). There is no bounds
+  check: `표[10]` on 4 elements reads or writes outside the array, as in C.
+- `[]` with an index takes an array only: an address cannot be indexed yet (`위치[1]` is refused),
+  and has no arithmetic either (`위치 + 8` is refused).
+- An array is zeroed when declared. A copy of an array writes all its bytes (`rep movsb`).
 
 ## Values
 
@@ -426,7 +460,7 @@ Assignment (`=`, `+=`…) and `++` / `--` do not exist: write the new value like
 
 | Precedence (high → low) | Operators | Associativity |
 | --- | --- | --- |
-| 1 | `-` `~` (unary) | right |
+| 1 | `-` `~` `@` (unary) | right |
 | 2 | `*` `/` `%` | left |
 | 3 | `+` `-` | left |
 | 4 | `<<` `>>` | left |
@@ -440,9 +474,11 @@ Assignment (`=`, `+=`…) and `++` / `--` do not exist: write the new value like
 
 `>>` on a signed integer is arithmetic (`sar`), on a `부호 없는` one logical (`shr`).
 
-After a type word (`정수`, `문자`…), `&` is not the bitwise AND but the abbreviation of `주소` (see
-Types). The parser knows the type words, so there is no ambiguity: `문자& 형식` is a type,
-`가 & 3` a bitwise AND.
+`&` is only the bitwise AND. `@` takes the address of a variable (`@가`, the `&가` of C), and
+after a type word (`정수`, `문자`…) it is the abbreviation of `주소` (see Types). The parser knows
+the type words, so there is no ambiguity: `문자@ 형식` is a type, `(@가)` an address, `가 & 3` a
+bitwise AND. `&` is no address so that `&&` stays free: `가 && 나` is no logical AND, write
+`그리고`.
 
 ## Word operators
 

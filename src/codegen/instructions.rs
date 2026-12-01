@@ -216,13 +216,97 @@ pub fn generate_cast(dest: &VarId, src: &IrOp, ctx: &Context) -> Vec<Instruction
     instrs
 }
 
-/// `dest = src`, sized by `dest`: `mov rax, src ; mov [dest], rax`
+/// `dest = src`, sized by `dest`: `mov rax, src ; mov [dest], rax`; a value wider than 8 bytes (an
+/// array) is copied byte by byte: `lea rdi, [dest] ; lea rsi, [src] ; mov rcx, size ; rep movsb`
 pub fn generate_copy(dest: &VarId, src: &IrOp, ctx: &Context) -> Vec<Instruction> {
     let var = convert_operand(&IrOp::Var(dest.clone()), ctx);
     // x86 has no memory to memory mov: the value goes through rax
+    match dest.ty.size() {
+        1 | 2 | 4 | 8 => {
+            vec![
+                load_operand(RAX, src, ctx, var_size(dest)),
+                bin(BinOp::Mov, var, reg(RAX), var_size(dest)),
+            ]
+        }
+        size => vec![
+            Instruction::Lea {
+                dst: RDI,
+                src: var,
+                size: None,
+            },
+            Instruction::Lea {
+                dst: RSI,
+                src: convert_operand(src, ctx),
+                size: None,
+            },
+            load_operand(RCX, &IrOp::Int(size as i64, false, false), ctx, QWORD),
+            prefixed(vec![Prefix::Rep], string(StringOp::Movs, BYTE)),
+        ],
+    }
+}
+
+/// `[addr] = value`: `mov rcx, [addr] ; mov rax, value ; mov [rcx], rax`, on the size of the type
+/// `addr` points to
+pub fn generate_store(addr: &IrOp, value: &IrOp, ctx: &Context) -> Vec<Instruction> {
+    let IrOp::Var(VarId {
+        ty: Type::Address(pointed),
+        ..
+    }) = addr
+    else {
+        unreachable!(
+            "the converter stores only through a variable of an address type, not {addr:?}"
+        )
+    };
+    let size = Some(Size::from(pointed.size()));
+    let target = ElfOper::MemoryAddress(MemAddress::new().base(RCX));
     vec![
-        load_operand(RAX, src, ctx, var_size(dest)),
-        bin(BinOp::Mov, var, reg(RAX), var_size(dest)),
+        load_operand(RCX, addr, ctx, QWORD),
+        load_operand(RAX, value, ctx, size),
+        bin(BinOp::Mov, target, reg(RAX), size),
+    ]
+}
+
+/// `dest = [addr]`: `mov rcx, [addr] ; mov rax, [rcx] ; mov [dest], rax`, on the size of the type
+/// `addr` points to
+pub fn generate_load(addr: &IrOp, dest: &VarId, ctx: &Context) -> Vec<Instruction> {
+    let IrOp::Var(VarId {
+        ty: Type::Address(pointed),
+        ..
+    }) = addr
+    else {
+        unreachable!("the converter loads only through a variable of an address type, not {addr:?}")
+    };
+    let size = Some(Size::from(pointed.size()));
+    let source = ElfOper::MemoryAddress(MemAddress::new().base(RCX));
+    vec![
+        load_operand(RCX, addr, ctx, QWORD),
+        bin(BinOp::Mov, reg(RAX), source, size),
+        bin(
+            BinOp::Mov,
+            convert_operand(&IrOp::Var(dest.clone()), ctx),
+            reg(RAX),
+            size,
+        ),
+    ]
+}
+
+/// `dest = @var`: `lea rax, [var] ; mov [dest], rax`
+pub fn generate_addr_of(dest: &VarId, addr: &IrOp, ctx: &Context) -> Vec<Instruction> {
+    let IrOp::Var(_) = addr else {
+        unreachable!("@ takes the address of a variable, not of {addr:?}")
+    };
+    vec![
+        Instruction::Lea {
+            dst: RAX,
+            src: convert_operand(addr, ctx),
+            size: None,
+        },
+        bin(
+            BinOp::Mov,
+            convert_operand(&IrOp::Var(dest.clone()), ctx),
+            reg(RAX),
+            QWORD,
+        ),
     ]
 }
 

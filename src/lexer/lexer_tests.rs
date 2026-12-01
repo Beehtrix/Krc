@@ -102,7 +102,7 @@ fn two_char_operators() {
 #[test]
 fn one_char_operators() {
     assert_eq!(
-        kinds("+-*/%&|^~"),
+        kinds("+-*/%&@|^~"),
         [
             Operator(Plus),
             Operator(Minus),
@@ -110,6 +110,7 @@ fn one_char_operators() {
             Operator(Slash),
             Operator(Percent),
             Operator(Amp),
+            Operator(At),
             Operator(Pipe),
             Operator(Caret),
             Operator(Tilde)
@@ -117,16 +118,16 @@ fn one_char_operators() {
     );
 }
 
-/// `&` after a type is `주소`: the lexer only sees an `Amp`, the parser decides
+/// `@` after a type is `주소`: the lexer only sees an `At`, the parser decides
 #[test]
-fn pointer_ampersand() {
+fn pointer_at() {
     assert_eq!(
-        kinds("문자& 형식"),
-        [hangul("문자"), Operator(Amp), hangul("형식")]
+        kinds("문자@ 형식"),
+        [hangul("문자"), Operator(At), hangul("형식")]
     );
     assert_eq!(
-        kinds("정수&&"),
-        [hangul("정수"), Operator(Amp), Operator(Amp)]
+        kinds("정수@@"),
+        [hangul("정수"), Operator(At), Operator(At)]
     );
 }
 

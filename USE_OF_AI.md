@@ -7,13 +7,14 @@ through Claude Code).
 
 - **The commits**: every commit made with the AI between October 2 and 5, and some of those of
   October 9 and 10 (`d198bad`), carry the line `Co-Authored-By: Claude`.
-- **The AI sessions still on record** (October 5, 9 and 15, November 23 to 25): they give the
+- **The AI sessions still on record** (October 5, 9 and 15, November 23 to 30): they give the
   detail, function by function, of who wrote what in the grammar, the LR table, the parser, the
   AST and the converter.
 - **Exception**: the commits `fc1447c`, `efaad85` and `d1c847c` (October 9) were made by the AI,
   but without the `Co-Authored-By` line, at my request. Their content is detailed below. The
   same goes for the commits of October 15 (`996c222` to `41000ea`), October 20 (from `7c222ba`)
-  and November 6 (from `f2adc0a`), of November 8 to 17, and of November 23 to 25 (from `5190f9e`).
+  and November 6 (from `f2adc0a`), of November 8 to 17, of November 23 to 25 (from `5190f9e`),
+  and of November 28 to 30 (from `b21bf1f`).
 - **Limits**:
   - the AI sessions of October 2 to 4 are no longer available: for that period, only the
     `Co-Authored-By` line counts;
@@ -31,6 +32,7 @@ through Claude Code).
 | Lexer, hangeul conjugation, pre-parser (October 3 to 5) | Me for 20-30 % of the pre-parser, AI for the rest |
 | Grammar, FIRST, LR(1) table, parser, tree, AST (October 5 to 9) | Me and AI: the grammar and FIRST by the AI, on my `ParserProduction` struct; detail below. The table, the parser and the tree were cleared on November 20 and rewritten |
 | Parser rewritten by hand: LR(1) automaton, table, parser, tree (`src/parser/cfg`, November 20 to 28) | Me, by hand; details of the parser, and the conversion to the AST (`src/parser/postparser`), by AI |
+| Addresses (issue #6, `&`, `[address]`, November 28 to 30) | Me for the AST and IR structs, the grammar and the start of most functions; the AI finished them: detail below |
 | Converter, the semantic analysis (`src/converter`, October 12 to 15) | Shared: detail below |
 | IR and code generation (`src/converter/ir`, `src/codegen`, October 16 to 31) | Mostly me; the AI helped complete the structs of the IR: detail below |
 | Sample programs (`src/samples`, `sample/`), README | Me and AI |
@@ -240,6 +242,24 @@ instructions. The AI helped me complete the IR structs; I wrote the rest by hand
 |---|---|
 | Fixes of issues #18, #17 and #2 | Me, finished and debugged by AI |
 | Fix of issue #47, assignment with `이에요` instead of `넣다` | AI, at my request |
+
+## November 28 to 30: addresses (issue #6)
+
+`&name` gives the address of a variable, `[address]` reads through it and `[address]는 …` writes
+through it, down to the codegen. Indexing an array (`name[i]`) is still to do.
+
+| Element | Who |
+|---|---|
+| The AST and IR nodes (`AddrOf`, `DeRed`, `Store`, `Load`), the grammar of `Place` and `[ Expression ]` | Me |
+| Their displays, the type of `[address]` and its error | AI, at my request |
+| The operators grouped in `ops.rs`, the type checks as methods of `Type` | AI, at my request |
+| `place_assignment` | Me, finished by AI |
+| `[address]` as a `DeRed` in `primary` | Me, from the code the AI gave me |
+| `convert_dered`, `convert_store` | Me, finished by AI |
+| `&` as an `Instr::AddrOf`, `generate_addr_of` (lea) | AI, at my request |
+| `generate_store`, `generate_load` | Me, fixed by AI |
+| Specs of issue #6 (pointers to pointers, 소수, 문자, functions, errors), their unit tests, `checks.sh` | AI |
+| Issue #61 (Windows calling convention) | AI, at my request |
 
 ## How I used the AI
 

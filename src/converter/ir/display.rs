@@ -79,7 +79,7 @@ impl fmt::Display for Operand {
             Operand::Float(index) => write!(f, "f{index}"),
             Operand::Bool(value) => write!(f, "{value}"),
             Operand::DataAddress(index) => write!(f, "s{index}"),
-            Operand::Address(var) => write!(f, "&{var}"),
+            Operand::Address(var) => write!(f, "@{var}"),
             Operand::Null => write!(f, "null"),
         }
     }
@@ -110,6 +110,9 @@ impl fmt::Display for Instr {
             Instr::JumpIfNot { cond, target } => write!(f, "jump_if_not {cond}, {target}"),
             Instr::Return(value) => write!(f, "return {value}"),
             Instr::Comment(text) => write!(f, "// {text}"),
+            Instr::Load { dest, addr } => write!(f, "{dest} = [{addr}]"),
+            Instr::Store { addr, value } => write!(f, "[{addr}] = {value}"),
+            Instr::AddrOf { addr, dest } => write!(f, "{dest} = @{addr}"),
         }
     }
 }

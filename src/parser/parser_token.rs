@@ -10,7 +10,7 @@ use crate::lexer::span::Span;
 pub enum ParserTokenKind {
     /// A word of the language: 만약, 반환하는, 외부…
     Keyword(Keyword),
-    /// 정수, 소수…; `주소` and `&` after a type are both `Type(Address)`
+    /// 정수, 소수…; `주소` and `@` after a type are both `Type(Address)`
     Type(Type),
     /// A declared name: variable, parameter, function, `main`, `printf`
     Name(String),
@@ -121,7 +121,7 @@ pub enum Type {
     Char,
     /// 바이트 : unsigned 8-bit integer
     Byte,
-    /// 주소, or `&` after a type : pointer
+    /// 주소, or `@` after a type : pointer
     Address,
 }
 

@@ -2,8 +2,9 @@ use crate::{
     codegen::{
         arithmetic::{generate_binary, generate_unary},
         instructions::{
-            PARAM_FREGS, PARAM_REGS, convert_operand, func_epilogue, generate_call, generate_cast,
-            generate_copy, generate_jmp_if_not, generate_return, generate_zero,
+            PARAM_FREGS, PARAM_REGS, convert_operand, func_epilogue, generate_addr_of,
+            generate_call, generate_cast, generate_copy, generate_jmp_if_not, generate_load,
+            generate_return, generate_store, generate_zero,
         },
         utils::var_size,
     },
@@ -28,8 +29,7 @@ use crate::converter::ir::structs::Operand as IrOp;
 use crate::elf::instructions::Operand as ElfOper;
 use crate::samples::helpers::{bin, imm, jmp, reg, stack};
 
-/// The x86 instructions of one IR instruction; panics on one not done yet (Unary, Cast, Label,
-/// Jump, JumpIfNot)
+/// The x86 instructions of one IR instruction
 fn generate_instruction(instr: &Instr, ctx: &Context) -> Vec<Instruction> {
     match instr {
         Instr::Return(op) => generate_return(op, ctx),
@@ -48,10 +48,9 @@ fn generate_instruction(instr: &Instr, ctx: &Context) -> Vec<Instruction> {
         Instr::Label(lab) => vec![Instruction::Label(ctx.labels[lab.0])],
         Instr::Jump(lab) => vec![jmp(ctx.labels[lab.0])],
         Instr::JumpIfNot { cond, target } => generate_jmp_if_not(cond, target, ctx),
-        // _ => {
-        //     println!("{:?}", instr);
-        //     unimplemented!()
-        // }
+        Instr::AddrOf { addr, dest } => generate_addr_of(dest, addr, ctx),
+        Instr::Load { dest, addr } => generate_load(addr, dest, ctx),
+        Instr::Store { addr, value } => generate_store(addr, value, ctx),
     }
 }
 

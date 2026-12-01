@@ -1,0 +1,25 @@
+// #6: an address as a parameter, and as the value a function returns.
+// `echo $?` prints 42 after the run.
+
+// writes 수 at 위치: the variable of the caller changes
+정수를 반환하는 저장하다(정수 주소 위치, 정수 수) {
+    [위치]는 수예요.
+    0을 반환해요.
+}
+
+// the address of the larger value: the caller writes through it
+정수 주소를 반환하는 선택하다(정수 주소 가, 정수 주소 나) {
+    만약 [가] > [나]면 {
+        가를 반환해요.
+    }
+    나를 반환해요.
+}
+
+정수를 반환하는 main() {
+    하나는 0이에요.
+    둘은 5예요.
+    무시는 (@하나)와 30을 저장한 값이에요.
+    큰쪽은 (@하나)와 (@둘)을 선택한 값이에요.
+    [큰쪽]은 ([큰쪽] + 7)이에요.
+    (하나 + 둘)을 반환해요.
+}

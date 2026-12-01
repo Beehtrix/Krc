@@ -1,11 +1,12 @@
+use crate::lexer::lexer_token::Punctuation;
+
 use super::super::cfg::parser::TreeNode;
 use super::super::cfg::structs::NTerm;
-use super::super::parser_token::{Keyword, ParserTokenKind};
+use super::super::parser_token::ParserTokenKind;
 use super::post_parse_error::PostParseError;
 use super::postparser::{branch, span, token};
 use super::structs::{BinaryOp, Expr, ExprKind, UnaryOp};
 use super::types::type_spec;
-use crate::lexer::lexer_token::Operator;
 
 /// Every level from Expression down to Primary, and Operand:
 /// - one child: the same value one level lower, the node is crossed
@@ -22,11 +23,11 @@ pub(super) fn expression(node: &TreeNode) -> Result<Expr, PostParseError> {
             kind => panic!("a number was expected, found {kind:?}"),
         },
         (_, [op, operand]) => ExprKind::Unary {
-            op: unary_op(token(op)),
+            op: UnaryOp::from_token(token(op)),
             operand: Box::new(expression(operand)?),
         },
         (_, [left, op, right]) => ExprKind::Binary {
-            op: binary_op(token(op)),
+            op: BinaryOp::from_token(token(op)),
             left: Box::new(expression(left)?),
             right: Box::new(expression(right)?),
         },
@@ -39,6 +40,7 @@ pub(super) fn expression(node: &TreeNode) -> Result<Expr, PostParseError> {
 }
 
 /// Primary → Int | Float | Str | Bool | Name | 빈 주소 | TypeSpec 의 크기 | ( Expression )
+///         | [ Expression ] | Primary [ Expression ]
 /// `( Expression )` gives the expression, its span set to the parentheses by `expression`
 fn primary(children: &[TreeNode]) -> Result<ExprKind, PostParseError> {
     Ok(match children {
@@ -51,8 +53,17 @@ fn primary(children: &[TreeNode]) -> Result<ExprKind, PostParseError> {
             kind => panic!("a value was expected, found {kind:?}"),
         },
         [_, _] => ExprKind::Null,
+        [TreeNode::Leaf(open), inner, _]
+            if open.kind == ParserTokenKind::Punctuation(Punctuation::LBrack) =>
+        {
+            ExprKind::DeRed(Box::new(expression(inner)?))
+        }
         [TreeNode::Leaf(_), inner, _] => expression(inner)?.kind,
         [ty, _, _] => ExprKind::SizeOf(type_spec(ty)?),
+        [base, _, index, _] => ExprKind::Index {
+            base: Box::new(expression(base)?),
+            index: Box::new(expression(index)?),
+        },
         _ => unreachable!(),
     })
 }
@@ -66,40 +77,5 @@ pub(super) fn not(expr: Expr) -> Expr {
             operand: Box::new(expr),
         },
         span,
-    }
-}
-
-fn unary_op(kind: &ParserTokenKind) -> UnaryOp {
-    match kind {
-        ParserTokenKind::Operator(Operator::Minus) => UnaryOp::Neg,
-        ParserTokenKind::Operator(Operator::Tilde) => UnaryOp::BitNot,
-        kind => panic!("a unary operator was expected, found {kind:?}"),
-    }
-}
-
-fn binary_op(kind: &ParserTokenKind) -> BinaryOp {
-    match kind {
-        ParserTokenKind::Keyword(Keyword::Or) => BinaryOp::Or,
-        ParserTokenKind::Keyword(Keyword::And) => BinaryOp::And,
-        ParserTokenKind::Operator(op) => match op {
-            Operator::Pipe => BinaryOp::BitOr,
-            Operator::Caret => BinaryOp::BitXor,
-            Operator::Amp => BinaryOp::BitAnd,
-            Operator::EqEq => BinaryOp::Eq,
-            Operator::NotEq => BinaryOp::NotEq,
-            Operator::Lt => BinaryOp::Lt,
-            Operator::Le => BinaryOp::Le,
-            Operator::Gt => BinaryOp::Gt,
-            Operator::Ge => BinaryOp::Ge,
-            Operator::Shl => BinaryOp::Shl,
-            Operator::Shr => BinaryOp::Shr,
-            Operator::Plus => BinaryOp::Add,
-            Operator::Minus => BinaryOp::Sub,
-            Operator::Star => BinaryOp::Mul,
-            Operator::Slash => BinaryOp::Div,
-            Operator::Percent => BinaryOp::Rem,
-            Operator::Tilde => panic!("~ is no binary operator"),
-        },
-        kind => panic!("a binary operator was expected, found {kind:?}"),
     }
 }

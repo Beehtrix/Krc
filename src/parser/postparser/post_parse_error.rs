@@ -21,6 +21,8 @@ pub enum PostParseErrorKind {
     ParameterWithoutType(String),
     /// `두 정수 가와 나와 다를`: the counter announces `expected` names, the group has `found`
     CounterMismatch { expected: usize, found: usize },
+    /// `[위치]는 정수예요`: only a value can be written at an address, not a type
+    PlaceWithoutValue,
 }
 
 /// A post-parsing error and where it happened
@@ -64,6 +66,9 @@ impl fmt::Display for PostParseErrorKind {
                 f,
                 "the counter announces {expected} parameters of this type, but {found} follow"
             ),
+            Self::PlaceWithoutValue => {
+                write!(f, "only a value can be written at an address, not a type")
+            }
         }
     }
 }
