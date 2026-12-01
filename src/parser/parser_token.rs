@@ -121,7 +121,7 @@ pub enum Type {
     Char,
     /// 바이트 : unsigned 8-bit integer
     Byte,
-    /// 주소, or `@` after a type : pointer
+    /// 주소, or `@` before a type : pointer
     Address,
 }
 
