@@ -67,7 +67,7 @@ impl fmt::Display for Type {
             Type::Bool => write!(f, "bool"),
             Type::Char => write!(f, "char"),
             Type::Byte => write!(f, "byte"),
-            Type::Address(ty) => write!(f, "{ty}&"),
+            Type::Address(ty) => write!(f, "{ty}@"),
             Type::Array(ty, count) => write!(f, "{ty}[{count}]"),
             Type::Custom(name) => write!(f, "{name}"),
             Type::Null => write!(f, "null"),

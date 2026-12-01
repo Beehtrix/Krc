@@ -290,7 +290,7 @@ pub fn generate_load(addr: &IrOp, dest: &VarId, ctx: &Context) -> Vec<Instructio
     ]
 }
 
-/// `dest = &var`: `lea rax, [var] ; mov [dest], rax`
+/// `dest = @var`: `lea rax, [var] ; mov [dest], rax`
 pub fn generate_addr_of(dest: &VarId, addr: &IrOp, ctx: &Context) -> Vec<Instruction> {
     let IrOp::Var(_) = addr else {
         unreachable!("@ takes the address of a variable, not of {addr:?}")
