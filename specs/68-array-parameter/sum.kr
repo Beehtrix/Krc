@@ -1,0 +1,15 @@
+// #68: an array as a parameter, only read by the function: the same with a copy or an address.
+// `echo $?` prints 42 after the run.
+
+정수를 반환하는 합하다(정수 3개 표) {
+    (표[0] + 표[1] + 표[2])를 반환해요.
+}
+
+정수를 반환하는 main() {
+    가는 정수 3개예요.
+    가[0]는 10이에요.
+    가[1]는 12예요.
+    가[2]는 20이에요.
+    결과는 가를 합한 값이에요.
+    결과를 반환해요.
+}

@@ -1,4 +1,4 @@
-// Converter: an array of 0 elements.
+// #69: an array of 0 elements is refused, it has no element to read or write.
 
 정수를 반환하는 main() {
     가는 정수 0개예요.

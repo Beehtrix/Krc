@@ -376,6 +376,7 @@ A file calls a function of another file through a declaration without a body and
 | read through an address | `[위치]` | the value 위치 points to | `*위치` |
 | write through an address | `[위치]는 VALUE이에요/예요` | writes VALUE where 위치 points | `*위치 = VALUE` |
 | element of an array | `표[i]` | reads the element i of 표 | `표[i]` |
+| element through an address | `위치[i]` | reads the element i of the memory 위치 points to | `위치[i]` |
 | write an element | `표[i]는 VALUE이에요/예요` | writes the element i of 표 | `표[i] = VALUE` |
 | address of an element | `(@표[i])` | the address of the element i, of type `TYPE 주소` | `&표[i]` |
 | copy of an array | `나는 가예요` | copies every element of 가 into 나 | `memcpy(나, 가, sizeof 가)` |
@@ -398,8 +399,9 @@ A file calls a function of another file through a declaration without a body and
 - `@` takes the address of a variable or of an element only: `(@5)` is refused.
 - The index is an integer of any size (a `짧은 정수` is widened to 8 bytes). There is no bounds
   check: `표[10]` on 4 elements reads or writes outside the array, as in C.
-- `[]` with an index takes an array only: an address cannot be indexed yet (`위치[1]` is refused),
-  and has no arithmetic either (`위치 + 8` is refused).
+- `[]` with an index takes an array or an address: `위치[i]` is the element i of the memory 위치
+  points to, on the stack (`(@표[0])`) or on the heap (`malloc`), as in C. An address has no
+  arithmetic yet (`위치 + 1` is refused, #67).
 - An array is zeroed when declared. A copy of an array writes all its bytes (`rep movsb`).
 
 ## Values
