@@ -368,6 +368,40 @@ A file calls a function of another file through a declaration without a body and
 | | pointer | `TYPE 주소` or `TYPE@` | "address": `정수 주소 가` = `정수@ 가` = 가, address of an integer; `@` abbreviates `주소`, attached or not (`정수@`, `정수 @`), repeatable (`정수@@` = `정수 주소 주소`); `@가` is the address of the variable 가 |
 | | array | `TYPE N개` | counter 개: `정수 10개 가` = 가, 10 integers; concept: 배열 |
 
+### Addresses and arrays
+
+| | Syntax | Meaning | C |
+| --- | --- | --- | --- |
+| address of a variable | `(@수)` | the address of 수, of type `정수 주소` | `&수` |
+| read through an address | `[위치]` | the value 위치 points to | `*위치` |
+| write through an address | `[위치]는 VALUE이에요/예요` | writes VALUE where 위치 points | `*위치 = VALUE` |
+| element of an array | `표[i]` | reads the element i of 표 | `표[i]` |
+| write an element | `표[i]는 VALUE이에요/예요` | writes the element i of 표 | `표[i] = VALUE` |
+| address of an element | `(@표[i])` | the address of the element i, of type `TYPE 주소` | `&표[i]` |
+| copy of an array | `나는 가예요` | copies every element of 가 into 나 | `memcpy(나, 가, sizeof 가)` |
+
+```
+수는 10이에요.
+위치는 (@수)예요.             // 정수 주소
+[위치]는 ([위치] + 5)예요.    // 수 is now 15
+
+표는 정수 4개예요.            // 4 정수, all 0
+표[1]는 7이에요.
+둘째는 (@표[1])이에요.        // 정수 주소 of 표[1]
+[둘째]는 8이에요.             // 표[1] is now 8
+복사는 정수 4개예요.
+복사는 표예요.                // a copy: writing 표 afterwards leaves 복사 unchanged
+```
+
+- `[]` reads or writes only through an address: `[수]` with 수 a `정수`, or through `빈 주소`, is
+  refused. The value written must have the type the address points to.
+- `@` takes the address of a variable or of an element only: `(@5)` is refused.
+- The index is an integer of any size (a `짧은 정수` is widened to 8 bytes). There is no bounds
+  check: `표[10]` on 4 elements reads or writes outside the array, as in C.
+- `[]` with an index takes an array only: an address cannot be indexed yet (`위치[1]` is refused),
+  and has no arithmetic either (`위치 + 8` is refused).
+- An array is zeroed when declared. A copy of an array writes all its bytes (`rep movsb`).
+
 ## Values
 
 | | Concept | Word | Notes |
