@@ -57,11 +57,11 @@ fn compile(args: &Args, path: &str, main_parser: &Parser) -> Result<String, Box<
     let source = read_source(&args.program, path)?;
     let tokens = lexer::tokenize(&source).map_err(|err| {
         let (line, col) = err.span.line_col(&source);
-        format!("{}:{line}:{col}: {err}", path)
+        format!("{}:{line}:{col}: {err}{}", path, origin(err.origin))
     })?;
     let pre_parsed = parser::pre_parse(&tokens).map_err(|err| {
         let (line, col) = err.span.line_col(&source);
-        format!("{}:{line}:{col}: {err}", path)
+        format!("{}:{line}:{col}: {err}{}", path, origin(err.origin))
     })?;
     for warning in &pre_parsed.warnings {
         let (line, col) = warning.span.line_col(&source);
@@ -79,7 +79,7 @@ fn compile(args: &Args, path: &str, main_parser: &Parser) -> Result<String, Box<
     }
     let ast = convert_to_ast_tree(&tree).map_err(|err| {
         let (line, col) = err.span.line_col(&source);
-        format!("{}:{line}:{col}: {err}", path)
+        format!("{}:{line}:{col}: {err}{}", path, origin(err.origin))
     })?;
     print!("{ast}");
     // in several files, only one has the main
@@ -87,7 +87,7 @@ fn compile(args: &Args, path: &str, main_parser: &Parser) -> Result<String, Box<
         .convert()
         .map_err(|err| {
             let (line, col) = err.span.line_col(&source);
-            format!("{}:{line}:{col}: {err}", path)
+            format!("{}:{line}:{col}: {err}{}", path, origin(err.origin))
         })?;
     print!("{ir}");
     let object = Path::new(path)
@@ -98,6 +98,15 @@ fn compile(args: &Args, path: &str, main_parser: &Parser) -> Result<String, Box<
     println!("ELF written: {object}");
 
     Ok(object)
+}
+
+/// ` [src/…:line:col]`: the line of the compiler that made the error, in debug builds only
+fn origin(location: &std::panic::Location) -> String {
+    if cfg!(debug_assertions) {
+        format!(" [{location}]")
+    } else {
+        String::new()
+    }
 }
 
 fn link(mut file_names: Vec<String>) -> std::io::Result<()> {

@@ -1,4 +1,5 @@
 use std::fmt;
+use std::panic::Location;
 
 use crate::lexer::span::Span;
 
@@ -64,11 +65,18 @@ pub enum ConvertErrorKind {
 pub struct ConvertError {
     pub kind: ConvertErrorKind,
     pub span: Span,
+    /// the line of the compiler that made this error, printed by debug builds
+    pub origin: &'static Location<'static>,
 }
 
 impl ConvertError {
+    #[track_caller]
     pub fn new(kind: ConvertErrorKind, span: Span) -> Self {
-        Self { kind, span }
+        Self {
+            kind,
+            span,
+            origin: Location::caller(),
+        }
     }
 }
 

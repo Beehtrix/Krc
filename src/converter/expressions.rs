@@ -310,6 +310,7 @@ fn is_mangled(func: &Function) -> bool {
 }
 
 /// `op` cannot take operands of `types`
+#[track_caller]
 fn operands_error(op: String, types: &[&Type], span: Span) -> ConvertError {
     let types = types
         .iter()
