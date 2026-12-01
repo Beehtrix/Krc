@@ -49,7 +49,8 @@ impl<'a> Converter<'a> {
     /// The address of `place` and the type of the value there; `get_type` checks the brackets:
     /// - `가`, the base of `가[2]`: `@가`
     /// - `[위치]`: the value of 위치
-    /// - `가[2]`: the address of 가, plus 2 times the size of an element
+    /// - `가[2]`: the address of 가 (the value of 가 if it is an address), plus 2 times the size of
+    ///   an element
     fn place_address(
         &mut self,
         place: &Expr,
@@ -72,7 +73,11 @@ impl<'a> Converter<'a> {
                 addr
             }
             ExprKind::Index { base, index } => {
-                let (base, _) = self.place_address(base, scope, ir_func, instrs)?;
+                // an address already is where its elements start; an array is not a value
+                let base = match self.get_type(base, scope)? {
+                    Type::Address(_) => self.convert_expr(base, scope, ir_func, instrs)?,
+                    _ => self.place_address(base, scope, ir_func, instrs)?.0,
+                };
                 let index = self.long_index(index, scope, ir_func, instrs)?;
                 let long = Type::Int {
                     short: false,

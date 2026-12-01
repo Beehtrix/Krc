@@ -1,0 +1,33 @@
+/*
+ * 23_pointers.kr: addresses (issue #6). `(@수)` is the address of a variable, `[위치]` reads and
+ * writes through it, and an address is indexed like an array: `위치[i]` is the element i of the
+ * memory it points to, on the stack (`(@표[0])`) or on the heap (`malloc`).
+ * `echo $?` prints 42 after the run.
+ */
+
+외부 @정수를 반환하는 malloc(정수 크기값)
+외부 free(@정수 위치)
+
+// writes 새수 where 위치 points: the variable of the caller changes
+정수를 반환하는 저장하다(@정수 위치, 정수 새수) {
+    [위치]는 새수예요.
+    0을 반환해요.
+}
+
+정수를 반환하는 main() {
+    수는 0이에요.
+    무시는 (@수)와 5를 저장한 값이에요.     // 수 = 5
+
+    표는 정수 3개예요.
+    처음은 (@표[0])이에요.                  // @정수: 표 seen through an address
+    처음[1]는 7이에요.                      // 표[1] = 7
+
+    힙은 24를 malloc한 값이에요.            // 3 정수 on the heap
+    힙[0]는 10이에요.
+    힙[1]는 12예요.
+    힙[2]는 (힙[0] + 힙[1] - 14)예요.       // 8
+    합은 (힙[0] + 힙[1] + 힙[2])예요.       // 30
+    힙을 free해요.
+
+    (수 + 표[1] + 합)을 반환해요.           // 5 + 7 + 30
+}

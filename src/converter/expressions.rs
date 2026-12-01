@@ -122,12 +122,16 @@ impl<'a> Converter<'a> {
                 Type::Address(inty) if *inty != Type::Null => Ok(*inty),
                 ty => Err(operands_error("[]".to_string(), &[&ty], expr.span)),
             },
-            // `가[2]`: an element of the array 가, at an integer index
+            // `가[2]`: an element of the array 가, or of the memory the address 가 points to, at an
+            // integer index
             ExprKind::Index { base, index } => {
                 let base_ty = self.get_type(base, scope)?;
                 let index_ty = self.get_type(index, scope)?;
                 match (base_ty, &index_ty) {
                     (Type::Array(element, _), Type::Int { .. }) => Ok(*element),
+                    (Type::Address(element), Type::Int { .. }) if *element != Type::Null => {
+                        Ok(*element)
+                    }
                     (base_ty, _) => Err(operands_error(
                         "[]".to_string(),
                         &[&base_ty, &index_ty],
