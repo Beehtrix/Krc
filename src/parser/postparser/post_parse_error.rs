@@ -24,6 +24,8 @@ pub enum PostParseErrorKind {
     CounterMismatch { expected: usize, found: usize },
     /// `[위치]는 정수예요`: only a value can be written at an address, not a type
     PlaceWithoutValue,
+    /// `정수 0개`: an array of 0 elements has nothing to read or write
+    ArrayOfSizeZero(String),
 }
 
 /// A post-parsing error and where it happened
@@ -77,6 +79,10 @@ impl fmt::Display for PostParseErrorKind {
             Self::PlaceWithoutValue => {
                 write!(f, "only a value can be written at an address, not a type")
             }
+            Self::ArrayOfSizeZero(ty) => write!(
+                f,
+                "'{ty}' has no element to read or write: an array of 0 elements is not allowed"
+            ),
         }
     }
 }
