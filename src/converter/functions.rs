@@ -43,6 +43,12 @@ impl<'a> Converter<'a> {
     ) -> Result<ir::structs::Function, ConvertError> {
         // `외부` and a function of another file: nothing to check
 
+        // An array cannot be a return type: its value would go through `rax` (8 bytes), as in C
+        if let Some(ty @ Type::Array(_, _)) = &func.return_type {
+            let kind = ConvertErrorKind::ReturnArray(ty.source_name());
+            return Err(ConvertError::new(kind, func.span));
+        }
+
         let mut ir_func = ir::structs::Function::new(
             func.mangled_name.clone(),
             func.return_type.clone(),
