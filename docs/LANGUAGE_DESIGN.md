@@ -402,7 +402,9 @@ A file calls a function of another file through a declaration without a body and
 - `[]` with an index takes an array or an address: `위치[i]` is the element i of the memory 위치
   points to, on the stack (`(@표[0])`) or on the heap (`malloc`), as in C. An address has no
   arithmetic yet (`위치 + 1` is refused, #67).
-- An array is zeroed when declared. A copy of an array writes all its bytes (`rep movsb`).
+- An array is zeroed when declared. A copy of an array writes all its bytes (`rep movsb`). Unlike
+  C, `나는 가예요` on two arrays is a copy, not an error (#70), but only between arrays of the same
+  element type and the same count: `정수 3개` into `정수 2개` or into `짧은 정수 3개` is refused.
 
 ## Values
 
