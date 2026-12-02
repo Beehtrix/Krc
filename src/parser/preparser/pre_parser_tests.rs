@@ -698,6 +698,21 @@ fn ampersand_after_a_type_is_the_operator() {
     );
 }
 
+/// `&&` and `||` are the keywords `그리고` and `또는`, so the grammar sees the same tokens
+#[test]
+fn double_symbols_are_the_word_operators() {
+    assert_eq!(
+        pre("a&&b||c"),
+        [
+            Name("a".to_string()),
+            Keyword(Keyword::And),
+            Name("b".to_string()),
+            Keyword(Keyword::Or),
+            Name("c".to_string()),
+        ]
+    );
+}
+
 #[test]
 fn unsigned_is_merged() {
     assert_eq!(

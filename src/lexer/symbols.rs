@@ -48,8 +48,10 @@ impl Lexer<'_> {
             // `//` and `/*` are already skipped as comments
             '/' => Slash,
             '%' => Percent,
+            '&' if self.eat('&') => AndAnd,
             '&' => Amp,
             '@' => At,
+            '|' if self.eat('|') => OrOr,
             '|' => Pipe,
             '^' => Caret,
             '~' => Tilde,

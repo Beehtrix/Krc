@@ -57,6 +57,10 @@ pub enum Operator {
     At,
     /// `|`
     Pipe,
+    /// `&&`, read as `그리고` by the pre-parser
+    AndAnd,
+    /// `||`, read as `또는` by the pre-parser
+    OrOr,
     /// `^`
     Caret,
     /// `~`

@@ -118,6 +118,15 @@ fn one_char_operators() {
     );
 }
 
+#[test]
+fn double_ampersand_and_pipe_are_one_token_each() {
+    assert_eq!(kinds("&&"), [Operator(AndAnd)]);
+    assert_eq!(kinds("||"), [Operator(OrOr)]);
+    assert_eq!(kinds("& &"), [Operator(Amp), Operator(Amp)]);
+    assert_eq!(kinds("| |"), [Operator(Pipe), Operator(Pipe)]);
+    assert_eq!(kinds("&|"), [Operator(Amp), Operator(Pipe)]);
+}
+
 /// `@` before a type is `주소`: the lexer only sees an `At`, the pre-parser decides
 #[test]
 fn pointer_at() {

@@ -99,6 +99,9 @@ impl BinaryOp {
                 Operator::Percent => BinaryOp::Rem,
                 Operator::Tilde => panic!("~ is no binary operator"),
                 Operator::At => panic!("@ is no binary operator"),
+                Operator::AndAnd | Operator::OrOr => {
+                    panic!("&& and || are read as 그리고 and 또는 by the pre-parser")
+                }
             },
             kind => panic!("a binary operator was expected, found {kind:?}"),
         }
