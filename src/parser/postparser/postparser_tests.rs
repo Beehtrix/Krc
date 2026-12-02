@@ -207,6 +207,13 @@ fn short_bool_is_an_error_on_the_type() {
 }
 
 #[test]
+fn array_of_size_zero_is_an_error_on_the_count() {
+    let source = in_main("    나는 정수 0개예요.");
+    let kind = PostParseErrorKind::ArrayOfSizeZero("정수 0개".to_string());
+    assert_eq!(error(&source), (kind, "0개"));
+}
+
+#[test]
 fn constant_without_value_is_an_error_on_the_declaration() {
     let source = in_main("    고정된 나는 정수예요.");
     let kind = PostParseErrorKind::ConstantWithoutValue("나".to_string());

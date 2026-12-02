@@ -11,9 +11,19 @@ pub(super) fn type_spec(node: &TreeNode) -> Result<Type, PostParseError> {
         [base] => base_type(base, None, span(node)),
         [TreeNode::Leaf(modifier), base] => base_type(base, Some(&modifier.kind), span(node)),
         [inner, _] => Ok(Type::Address(Box::new(type_spec(inner)?))),
-        [inner, count, _] => match token(count) {
-            ParserTokenKind::Int(count) => {
-                Ok(Type::Array(Box::new(type_spec(inner)?), *count as usize))
+        [inner, count, count_word] => match token(count) {
+            ParserTokenKind::Int(n) => {
+                let element = type_spec(inner)?;
+                // C refuses an array of 0 elements: nothing to read or write
+                if *n == 0 {
+                    let ty = format!("{} 0개", element.source_name());
+                    let zero = Span::new(span(count).start, span(count_word).end);
+                    return Err(PostParseError::new(
+                        PostParseErrorKind::ArrayOfSizeZero(ty),
+                        zero,
+                    ));
+                }
+                Ok(Type::Array(Box::new(element), *n as usize))
             }
             kind => panic!("a count was expected, found {kind:?}"),
         },
