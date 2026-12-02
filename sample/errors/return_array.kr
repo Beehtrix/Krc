@@ -1,0 +1,10 @@
+// Converter: a function cannot return an array; its value goes through rax, 8 bytes.
+
+정수 3개를 반환하는 만들다() {
+    표는 정수 3개예요.
+    표를 반환해요.
+}
+
+정수를 반환하는 main() {
+    0을 반환해요.
+}

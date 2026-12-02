@@ -58,6 +58,8 @@ pub enum ConvertErrorKind {
     LatinCharInNonLibCFunction,
     /// A `외부` function whose name is not latin: `외부` is for the libc
     ExternNotLatin(String),
+    /// A function whose return type is an array: the value goes through `rax` (8 bytes)
+    ReturnArray(String),
 }
 
 /// A conversion error and where it happened
@@ -150,6 +152,10 @@ impl fmt::Display for ConvertErrorKind {
             Self::ExternNotLatin(name) => write!(
                 f,
                 "'{name}' is not latin: 외부 is only for the libc functions, whose names are latin"
+            ),
+            Self::ReturnArray(ty) => write!(
+                f,
+                "a function cannot return {ty}: its value goes through rax, 8 bytes"
             ),
         }
     }
