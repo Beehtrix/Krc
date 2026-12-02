@@ -456,7 +456,8 @@ next word. A particle (`를`, `과`…) announces a call chain, `인 동안` a l
 ## Symbol operators (taken from C)
 
 Every arithmetic operator of C that has no Korean word keeps its symbol, with the precedence and
-associativity of C. Only `&&`, `||` and `!` are replaced by words (see the next section).
+associativity of C. Only `!` is replaced by words (see the next section). `&&` and `||` are
+also accepted: they are the same operators as `그리고` and `또는`, with the same precedence.
 Assignment (`=`, `+=`…) and `++` / `--` do not exist: write the new value like a declaration,
 `개수는 (개수 + 1)이에요`.
 
@@ -479,8 +480,8 @@ Assignment (`=`, `+=`…) and `++` / `--` do not exist: write the new value like
 `&` is only the bitwise AND. `@` takes the address of a variable (`@가`, the `&가` of C), and
 before a type word (`정수`, `짧은`, `부호 없는`…) it is the abbreviation of `주소` (see Types):
 `@` always points the same way, toward the address. The parser knows the type words, so there is
-no ambiguity: `@문자 형식` is a type, `(@가)` an address, `가 & 3` a bitwise AND. `&` is no address so that `&&` stays free: `가 && 나` is no logical AND, write
-`그리고`.
+no ambiguity: `@문자 형식` is a type, `(@가)` an address, `가 & 3` a bitwise AND. `&` is no address,
+and `&&` is the logical AND: `가 && 나` is `가 그리고 나`.
 
 ## Word operators
 

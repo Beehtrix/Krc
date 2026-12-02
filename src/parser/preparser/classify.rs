@@ -27,6 +27,8 @@ impl PreParser<'_> {
             LexerTokenKind::Int(value) => ParserTokenKind::Int(*value),
             LexerTokenKind::Str(value) => ParserTokenKind::Str(value.clone()),
             LexerTokenKind::Punctuation(punctuation) => ParserTokenKind::Punctuation(*punctuation),
+            LexerTokenKind::Operator(Operator::AndAnd) => ParserTokenKind::Keyword(Keyword::And),
+            LexerTokenKind::Operator(Operator::OrOr) => ParserTokenKind::Keyword(Keyword::Or),
             LexerTokenKind::Operator(operator) => ParserTokenKind::Operator(*operator),
             LexerTokenKind::Eof => ParserTokenKind::Eof,
         };
