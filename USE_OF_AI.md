@@ -261,6 +261,12 @@ through it, down to the codegen. Indexing an array (`name[i]`) is still to do.
 | Specs of issue #6 (pointers to pointers, 소수, 문자, functions, errors), their unit tests, `checks.sh` | AI |
 | Issue #61 (Windows calling convention) | AI, at my request |
 
+## December 2: issue #7 (a cast used as a whole statement)
+
+| Element | Who |
+|---|---|
+| The refusal `ConvertErrorKind::CastAlone` and its message, the branch of `convert_call` that returned `unimplemented!()`, `sample/errors/cast_alone.kr` (issue #7, pull request to follow) | AI (Claude Code), with the diff reviewed by the maintainer of the fork |
+
 ## How I used the AI
 
 Over the whole project, the AI was mostly used to **explain**: how a format, an encoding or an
