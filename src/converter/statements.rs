@@ -661,7 +661,10 @@ impl<'a> Converter<'a> {
                         };
                         instrs.push(op);
                     }
-                    Callee::Cast(_) => unimplemented!(),
+                    Callee::Cast(_) => {
+                        let kind = ConvertErrorKind::CastAlone;
+                        return Err(ConvertError::new(kind, call.span));
+                    }
                 }
             }
             _ => {

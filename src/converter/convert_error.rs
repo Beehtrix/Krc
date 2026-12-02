@@ -60,6 +60,8 @@ pub enum ConvertErrorKind {
     ExternNotLatin(String),
     /// A function whose return type is an array: the value goes through `rax` (8 bytes)
     ReturnArray(String),
+    /// `바꾸다` as a whole statement: a cast alone has no effect
+    CastAlone,
 }
 
 /// A conversion error and where it happened
@@ -156,6 +158,10 @@ impl fmt::Display for ConvertErrorKind {
             Self::ReturnArray(ty) => write!(
                 f,
                 "a function cannot return {ty}: its value goes through rax, 8 bytes"
+            ),
+            Self::CastAlone => write!(
+                f,
+                "바꾸다 alone has no effect: use the value it gives, as in 7을 소수로 바꾼 값"
             ),
         }
     }
