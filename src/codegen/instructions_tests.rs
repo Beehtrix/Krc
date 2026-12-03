@@ -1,5 +1,7 @@
 use super::generation::Context;
-use super::instructions::{generate_cast, generate_load, generate_store, generate_zero};
+use super::instructions::{
+    generate_cast, generate_copy, generate_load, generate_store, generate_zero,
+};
 use crate::converter::ir::structs::{Operand as IrOp, VarId};
 use crate::elf::instructions::register::{RAX, RCX, RDI};
 use crate::elf::instructions::{
@@ -177,4 +179,25 @@ fn load_through_an_address_of_address_reads_8_bytes() {
         ),
         "{instrs:?}"
     );
+}
+
+/// The converter copies an array only from a variable: any other source is refused where it is
+/// met, not by a `lea` on an immediate
+#[test]
+#[should_panic(expected = "the converter copies an array only from a variable")]
+fn copy_of_an_array_from_a_non_variable_is_refused() {
+    let ctx = Context {
+        return_type: None,
+        offsets: vec![24],
+        data_names: &[],
+        float_names: &[],
+        floats: &[],
+        labels: vec![],
+    };
+    let element = Type::Int {
+        short: false,
+        unsigned: false,
+    };
+    let dest = VarId::new(0, Type::Array(Box::new(element), 3));
+    generate_copy(&dest, &IrOp::Int(0, false, false), &ctx);
 }

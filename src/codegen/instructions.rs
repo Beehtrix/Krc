@@ -228,20 +228,25 @@ pub fn generate_copy(dest: &VarId, src: &IrOp, ctx: &Context) -> Vec<Instruction
                 bin(BinOp::Mov, var, reg(RAX), var_size(dest)),
             ]
         }
-        size => vec![
-            Instruction::Lea {
-                dst: RDI,
-                src: var,
-                size: None,
-            },
-            Instruction::Lea {
-                dst: RSI,
-                src: convert_operand(src, ctx),
-                size: None,
-            },
-            load_operand(RCX, &IrOp::Int(size as i64, false, false), ctx, QWORD),
-            prefixed(vec![Prefix::Rep], string(StringOp::Movs, BYTE)),
-        ],
+        size => {
+            let IrOp::Var(_) = src else {
+                unreachable!("the converter copies an array only from a variable, not {src:?}")
+            };
+            vec![
+                Instruction::Lea {
+                    dst: RDI,
+                    src: var,
+                    size: None,
+                },
+                Instruction::Lea {
+                    dst: RSI,
+                    src: convert_operand(src, ctx),
+                    size: None,
+                },
+                load_operand(RCX, &IrOp::Int(size as i64, false, false), ctx, QWORD),
+                prefixed(vec![Prefix::Rep], string(StringOp::Movs, BYTE)),
+            ]
+        }
     }
 }
 
